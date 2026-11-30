@@ -1,0 +1,32 @@
+{
+  "action": "manager.resource.list",
+  "command_id": "cmd-v2-eduardo-cv-education-20261130-03",
+  "command_sha256": "7a97282bb7a3a86883186a43cddefc18b2bcd2cf2dede234fbca1ec89012df59",
+  "data": {
+    "count": 0,
+    "group": "education",
+    "items": [],
+    "label": "Education",
+    "surfaces": [
+      "cv"
+    ]
+  },
+  "preflight": {
+    "checked": true,
+    "granted": true,
+    "read_only": true,
+    "required_capabilities": [
+      "evidence.read"
+    ]
+  },
+  "read_only": true,
+  "resource": {
+    "filters": {
+      "group": "education"
+    },
+    "type": "evidence"
+  },
+  "status": "success",
+  "tenant": "eduardo-research",
+  "version": "1"
+}
