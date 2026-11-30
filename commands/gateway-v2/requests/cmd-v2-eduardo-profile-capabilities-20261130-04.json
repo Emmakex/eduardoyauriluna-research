@@ -1,0 +1,19 @@
+{
+  "version": "1",
+  "command_id": "cmd-v2-eduardo-profile-capabilities-20261130-04",
+  "tenant": "eduardo-research",
+  "action": "manager.capability.check",
+  "requested_by": "chatgpt",
+  "payload": {
+    "capabilities": [
+      "pages.read",
+      "pages.write",
+      "evidence.read",
+      "evidence.write",
+      "research.read",
+      "research.write",
+      "operations.apply",
+      "operations.rollback"
+    ]
+  }
+}
