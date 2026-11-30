@@ -1,0 +1,11 @@
+{
+  "version": "1",
+  "command_id": "cmd-v2-eduardo-page-inventory-20261130-02",
+  "tenant": "eduardo-research",
+  "action": "manager.resource.list",
+  "requested_by": "chatgpt",
+  "payload": {
+    "resource": "page",
+    "filters": {}
+  }
+}
