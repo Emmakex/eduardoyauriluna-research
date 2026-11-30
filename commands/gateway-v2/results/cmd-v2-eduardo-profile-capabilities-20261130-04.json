@@ -1,0 +1,29 @@
+{
+  "action": "manager.capability.check",
+  "all_granted": true,
+  "checks": {
+    "evidence.read": true,
+    "evidence.write": true,
+    "operations.apply": true,
+    "operations.rollback": true,
+    "pages.read": true,
+    "pages.write": true,
+    "research.read": true,
+    "research.write": true
+  },
+  "command_id": "cmd-v2-eduardo-profile-capabilities-20261130-04",
+  "command_sha256": "893ad31efddce9ca84f38d7914f347c4875437c9a5db6d652caf10605e6a07ce",
+  "preflight": {
+    "checked": true,
+    "granted": true,
+    "read_only": true,
+    "required_capabilities": [
+      "site.read"
+    ]
+  },
+  "read_only": true,
+  "scope_source": "research-manager-read-credential",
+  "status": "success",
+  "tenant": "eduardo-research",
+  "version": "1"
+}
