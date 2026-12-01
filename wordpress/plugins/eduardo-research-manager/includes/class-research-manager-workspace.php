@@ -49,11 +49,68 @@ final class Eduardo_Research_Manager_Workspace {
         $counts = $this->counts();
         $tools = $this->tools($counts);
         ?>
-        <div class="wrap">
-          <h1><?php echo esc_html__('Research Workspace', 'eduardo-research-manager'); ?></h1>
-          <p><?php echo esc_html__('One control plane for the Greenfield Research site. The Manager owns structured authoring, academic evidence and connection readiness; the Research Theme remains the public rendering authority.', 'eduardo-research-manager'); ?></p>
-
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;max-width:1180px;margin:18px 0">
+        <div class="wrap erm-research-dashboard" id="erm-research-dashboard">
+          <style>
+            .erm-research-dashboard { max-width:1440px; }
+            .erm-research-dashboard *, .erm-research-dashboard *::before, .erm-research-dashboard *::after { box-sizing:border-box; }
+            .erm-research-dashboard .erm-dashboard-grid, .erm-research-dashboard .erm-dashboard-metrics { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:16px; margin:16px 0 24px; }
+            .erm-research-dashboard .erm-dashboard-metrics { grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr)); gap:12px; }
+            .erm-research-dashboard .erm-dashboard-card { min-width:0; display:flex; flex-direction:column; gap:10px; padding:20px; background:#fff; border:1px solid #c3c4c7; border-radius:6px; overflow-wrap:anywhere; }
+            .erm-research-dashboard .erm-dashboard-card h3, .erm-research-dashboard .erm-dashboard-card p { margin:0; }
+            .erm-research-dashboard .erm-dashboard-card .erm-dashboard-action { margin-top:auto; padding-top:8px; }
+            .erm-research-dashboard .erm-dashboard-meta { display:flex; flex-wrap:wrap; gap:10px; margin:12px 0; align-items:center; }
+            .erm-research-dashboard .erm-dashboard-metric { font-weight:600; color:#1d2327; }
+            .erm-research-dashboard .erm-dashboard-technical { margin:24px 0; padding:16px; border:1px solid #c3c4c7; background:#fff; border-radius:6px; }
+            .erm-research-dashboard summary { cursor:pointer; padding:8px 0; font-weight:600; }
+            .erm-research-dashboard a:focus-visible, .erm-research-dashboard summary:focus-visible { outline:3px solid #2271b1; outline-offset:3px; }
+            .erm-research-dashboard .button { min-height:36px; white-space:normal; line-height:1.5; padding-top:6px; padding-bottom:6px; }
+            .erm-research-dashboard table.widefat { width:100%; table-layout:fixed; }
+            .erm-research-dashboard table.widefat th, .erm-research-dashboard table.widefat td { overflow-wrap:anywhere; vertical-align:top; }
+            @media (max-width:782px) {
+              .erm-research-dashboard .erm-dashboard-grid, .erm-research-dashboard .erm-dashboard-metrics { grid-template-columns:1fr; }
+              .erm-research-dashboard .erm-dashboard-card { padding:14px; }
+              .erm-research-dashboard .erm-dashboard-card .button { display:block; text-align:center; }
+            }
+          </style>
+          <h1><?php echo esc_html__('Research Dashboard', 'eduardo-research-manager'); ?></h1>
+          <p><?php echo esc_html__('Research Workspace — manage your academic identity, research agenda, publications and supporting evidence in one place.', 'eduardo-research-manager'); ?></p>
+          <div class="erm-dashboard-meta">
+            <a class="button button-primary" href="<?php echo esc_url($this->workspace_url('eduardo-research-evidence')); ?>"><?php echo esc_html__('Manage academic profile and CV', 'eduardo-research-manager'); ?></a>
+            <a class="button" href="<?php echo esc_url($this->workspace_url('eduardo-research-connections')); ?>"><?php echo esc_html__('Review academic connections', 'eduardo-research-manager'); ?></a>
+            <a class="button" href="<?php echo esc_url(home_url('/')); ?>"><?php echo esc_html__('Open public Research site', 'eduardo-research-manager'); ?></a>
+          </div>
+          <h2><?php echo esc_html__('Authoring workspace', 'eduardo-research-manager'); ?></h2>
+          <p><?php echo esc_html__('Counts describe local records, not peer-reviewed publications or academic accreditation. Lists may be bounded by the existing editors. Every mutation retains Preview → Apply → Verify → Rollback.', 'eduardo-research-manager'); ?></p>
+          <div class="erm-dashboard-grid">
+            <?php foreach ($tools as $tool) : ?>
+              <?php if (! empty($tool['technical'])) { continue; } ?>
+              <article class="erm-dashboard-card">
+                <h3><?php echo esc_html((string) $tool['title']); ?></h3>
+                <p><?php echo esc_html((string) $tool['description']); ?></p>
+                <p class="erm-dashboard-metric"><?php echo esc_html((string) $tool['metric']); ?></p>
+                <?php if (! empty($tool['detail'])) : ?><p><?php echo esc_html((string) $tool['detail']); ?></p><?php endif; ?>
+                <p class="erm-dashboard-action"><a class="button button-primary" href="<?php echo esc_url((string) $tool['url']); ?>"><?php echo esc_html((string) $tool['cta']); ?></a></p>
+              </article>
+            <?php endforeach; ?>
+          </div>
+          <h2><?php echo esc_html__('Research collections', 'eduardo-research-manager'); ?></h2>
+          <div class="erm-dashboard-grid">
+            <?php foreach (array('output'=>__('Publications and working papers', 'eduardo-research-manager'),'project'=>__('Research projects', 'eduardo-research-manager'),'software'=>__('Research software', 'eduardo-research-manager'),'dataset'=>__('Research datasets', 'eduardo-research-manager')) as $kind=>$label) : ?>
+              <?php if (! array_key_exists($kind, $counts['object_counts'])) { continue; } ?>
+              <article class="erm-dashboard-card">
+                <h3><?php echo esc_html($label); ?></h3>
+                <p class="erm-dashboard-metric"><?php echo esc_html(sprintf(__('%d EN/ES local records', 'eduardo-research-manager'), $counts['object_counts'][$kind])); ?></p>
+                <p class="erm-dashboard-action"><a class="button" href="<?php echo esc_url(add_query_arg('erm_object_kind', $kind, $this->workspace_url('eduardo-research-objects'))); ?>"><?php echo esc_html(sprintf(__('Manage %s', 'eduardo-research-manager'), $label)); ?></a></p>
+              </article>
+            <?php endforeach; ?>
+          </div>
+          <details class="erm-dashboard-technical">
+            <summary><?php echo esc_html__('Technical settings and governance', 'eduardo-research-manager'); ?></summary>
+            <?php foreach ($tools as $tool) : ?>
+              <?php if (empty($tool['technical'])) { continue; } ?>
+              <p><a class="button" href="<?php echo esc_url((string) $tool['url']); ?>"><?php echo esc_html((string) $tool['title']); ?></a> <?php echo esc_html((string) $tool['metric']); ?></p>
+            <?php endforeach; ?>
+          <div class="erm-dashboard-metrics">
             <div class="card" style="margin:0;max-width:none;padding:16px">
               <strong><?php echo esc_html__('Manager mode', 'eduardo-research-manager'); ?></strong>
               <p style="font-size:20px;margin:6px 0 0"><code><?php echo esc_html(strtoupper((string) ($mode['mode'] ?? 'greenfield'))); ?></code></p>
@@ -72,29 +129,16 @@ final class Eduardo_Research_Manager_Workspace {
             </div>
           </div>
 
-          <h2><?php echo esc_html__('Authoring workspace', 'eduardo-research-manager'); ?></h2>
-          <p><?php echo esc_html__('Open the dedicated structured editor or readiness surface for each Research resource. Every mutation surface keeps Preview → Apply → Verify → Rollback discipline.', 'eduardo-research-manager'); ?></p>
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;max-width:1180px;margin:16px 0 26px">
-            <?php foreach ($tools as $tool) : ?>
-              <section class="card" style="margin:0;max-width:none;padding:18px;display:flex;flex-direction:column;min-height:175px">
-                <h3 style="margin:0 0 8px"><?php echo esc_html((string) $tool['title']); ?></h3>
-                <p style="margin:0 0 10px;flex:1"><?php echo esc_html((string) $tool['description']); ?></p>
-                <p style="margin:0 0 12px"><strong><?php echo esc_html((string) $tool['metric']); ?></strong></p>
-                <p style="margin:0"><a class="button button-primary" href="<?php echo esc_url((string) $tool['url']); ?>"><?php echo esc_html((string) $tool['cta']); ?></a></p>
-              </section>
-            <?php endforeach; ?>
-          </div>
-
           <h2><?php echo esc_html__('Operating model', 'eduardo-research-manager'); ?></h2>
           <table class="widefat striped" style="max-width:1000px"><tbody>
-            <tr><th><?php echo esc_html__('Frontend authority', 'eduardo-research-manager'); ?></th><td><?php echo esc_html__('Research Theme — layouts, routes, semantic HTML, responsive behavior and public rendering.', 'eduardo-research-manager'); ?></td></tr>
-            <tr><th><?php echo esc_html__('Authoring authority', 'eduardo-research-manager'); ?></th><td><?php echo esc_html__('Research Manager — structured Pages, Insights, Lines, Research Objects, translations and verified evidence.', 'eduardo-research-manager'); ?></td></tr>
-            <tr><th><?php echo esc_html__('Academic connections', 'eduardo-research-manager'); ?></th><td><?php echo esc_html__('Verified identifiers and read/reconcile adapters first; no external write is enabled by default.', 'eduardo-research-manager'); ?></td></tr>
-            <tr><th><?php echo esc_html__('Academic safety', 'eduardo-research-manager'); ?></th><td><?php echo esc_html__('Evidence-sensitive claims remain blocked until an explicit verification source is confirmed.', 'eduardo-research-manager'); ?></td></tr>
-            <tr><th><?php echo esc_html__('Page composition', 'eduardo-research-manager'); ?></th><td><?php echo esc_html__('Theme-controlled structured slots; no Gutenberg layout composition is required.', 'eduardo-research-manager'); ?></td></tr>
+            <tr><th scope="row"><?php echo esc_html__('Frontend authority', 'eduardo-research-manager'); ?></th><td><?php echo esc_html__('Research Theme — layouts, routes, semantic HTML, responsive behavior and public rendering.', 'eduardo-research-manager'); ?></td></tr>
+            <tr><th scope="row"><?php echo esc_html__('Authoring authority', 'eduardo-research-manager'); ?></th><td><?php echo esc_html__('Research Manager — structured Pages, Insights, Lines, Research Objects, translations and verified evidence.', 'eduardo-research-manager'); ?></td></tr>
+            <tr><th scope="row"><?php echo esc_html__('Academic connections', 'eduardo-research-manager'); ?></th><td><?php echo esc_html__('Verified identifiers and read/reconcile adapters first; no external write is enabled by default.', 'eduardo-research-manager'); ?></td></tr>
+            <tr><th scope="row"><?php echo esc_html__('Academic safety', 'eduardo-research-manager'); ?></th><td><?php echo esc_html__('Evidence-sensitive claims remain blocked until an explicit verification source is confirmed.', 'eduardo-research-manager'); ?></td></tr>
+            <tr><th scope="row"><?php echo esc_html__('Page composition', 'eduardo-research-manager'); ?></th><td><?php echo esc_html__('Theme-controlled structured slots; no Gutenberg layout composition is required.', 'eduardo-research-manager'); ?></td></tr>
           </tbody></table>
 
-          <p style="margin-top:18px"><a class="button" href="<?php echo esc_url(home_url('/')); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html__('Open public Research site', 'eduardo-research-manager'); ?></a></p>
+          </details>
         </div>
         <?php
     }
@@ -114,6 +158,7 @@ final class Eduardo_Research_Manager_Workspace {
         return array(
             array(
                 'title'=>'Greenfield Site & Pages',
+                'technical'=>true,
                 'description'=>'Run the canonical blueprint pipeline, inspect readiness and edit Theme-owned structured Page slots.',
                 'metric'=>sprintf('%d contracted Pages', (int) ($counts['pages'] ?? 0)),
                 'url'=>$this->workspace_url('eduardo-research-manager'),
@@ -130,6 +175,7 @@ final class Eduardo_Research_Manager_Workspace {
                 'title'=>'Academic Connections',
                 'description'=>'Inspect ORCID, Scholar, Crossref, Zenodo, OpenAlex and GitHub readiness without exposing credentials or enabling external writes.',
                 'metric'=>sprintf('%d/%d ready or linked providers', (int) ($counts['connections_ready'] ?? 0), (int) ($counts['connections_total'] ?? 0)),
+                'detail'=>sprintf(__('%d authenticated · %d verified links · %d public APIs · %d configured', 'eduardo-research-manager'), $counts['connections_connected'], $counts['connections_linked'], $counts['connections_available'], $counts['connections_configured']),
                 'url'=>$this->workspace_url('eduardo-research-connections'),
                 'cta'=>'Open Academic Connections',
             ),
@@ -177,12 +223,18 @@ final class Eduardo_Research_Manager_Workspace {
             'evidence'=>0,
             'connections_ready'=>$connections_ready,
             'connections_total'=>(int) ($connections['provider_count'] ?? 0),
+            'connections_connected'=>(int) ($connection_summary['connected'] ?? 0),
+            'connections_linked'=>(int) ($connection_summary['linked'] ?? 0),
+            'connections_available'=>(int) ($connection_summary['available'] ?? 0),
+            'connections_configured'=>(int) ($connection_summary['configured'] ?? 0),
+            'object_counts'=>array(),
             'lines'=>0,
             'objects'=>0,
             'insights'=>0,
             'translations'=>0,
         );
         $object_kinds = array_keys(Eduardo_Research_Manager::object_editor()->supported_kinds());
+        $counts['object_counts'] = array_fill_keys($object_kinds, 0);
 
         foreach ($languages as $language) {
             $insights = Eduardo_Research_Manager::insight_editor()->list((string) $language);
@@ -191,7 +243,7 @@ final class Eduardo_Research_Manager_Workspace {
             if (is_array($lines)) { $counts['lines'] += count($lines); }
             foreach ($object_kinds as $kind) {
                 $objects = Eduardo_Research_Manager::object_editor()->list($kind, (string) $language);
-                if (is_array($objects)) { $counts['objects'] += count($objects); }
+                if (is_array($objects)) { $counts['objects'] += count($objects); $counts['object_counts'][$kind] += count($objects); }
             }
         }
 
