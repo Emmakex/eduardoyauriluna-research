@@ -1,0 +1,13 @@
+{
+  "version": "1",
+  "command_id": "cmd-v2-eduardo-about-en-20261201-02",
+  "tenant": "eduardo-research",
+  "action": "page.slot.update",
+  "requested_by": "chatgpt",
+  "payload": {
+    "key": "about",
+    "language": "en",
+    "slot": "lead",
+    "value": "Applied research in AI, software architecture, autonomous agents, digital transformation and enterprise systems integration."
+  }
+}
