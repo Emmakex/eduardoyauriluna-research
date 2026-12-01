@@ -1,0 +1,13 @@
+{
+  "version": "1",
+  "command_id": "cmd-v2-eduardo-about-es-20261201-01",
+  "tenant": "eduardo-research",
+  "action": "page.slot.update",
+  "requested_by": "chatgpt",
+  "payload": {
+    "key": "about",
+    "language": "es",
+    "slot": "lead",
+    "value": "Investigación aplicada en IA, arquitectura de software, agentes autónomos, transformación digital e integración de sistemas empresariales."
+  }
+}
