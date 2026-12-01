@@ -42,7 +42,26 @@ final class Eduardo_Research_Manager_Line_Admin {
         $last_edit = is_array($last_edit) ? $last_edit : array();
         $notice = $this->pull_notice();
         ?>
-        <div class="wrap">
+        <div class="wrap erm-line-workspace" id="erm-line-workspace">
+          <style>
+            .erm-line-workspace { max-width:1440px; }
+            .erm-line-workspace *, .erm-line-workspace *::before, .erm-line-workspace *::after { box-sizing:border-box; }
+            .erm-line-workspace .erm-line-panel { min-width:0; margin:16px 0; padding:20px; background:#fff; border:1px solid #c3c4c7; border-radius:6px; }
+            .erm-line-workspace .erm-line-panel > h2 { margin-top:0; }
+            .erm-line-workspace .erm-line-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:16px; }
+            .erm-line-workspace .erm-line-field { min-width:0; overflow-wrap:anywhere; }
+            .erm-line-workspace .erm-line-field label { display:block; font-weight:600; margin-bottom:5px; }
+            .erm-line-workspace .erm-line-field input:not([type=checkbox]), .erm-line-workspace .erm-line-field textarea, .erm-line-workspace .erm-line-field select { width:100%; min-width:0; max-width:100%; }
+            .erm-line-workspace .erm-line-field-full { grid-column:1/-1; }
+            .erm-line-workspace summary { cursor:pointer; padding:10px 0; font-weight:600; }
+            .erm-line-workspace .button { min-height:36px; white-space:normal; line-height:1.5; padding-top:6px; padding-bottom:6px; }
+            .erm-line-workspace :is(a,summary,input,select,textarea,button,.erm-line-scroll):focus-visible { outline:3px solid #2271b1; outline-offset:3px; }
+            .erm-line-workspace code, .erm-line-workspace td, .erm-line-workspace th { overflow-wrap:anywhere; white-space:normal; }
+            .erm-line-workspace .erm-line-scroll { overflow-x:auto; max-width:100%; }
+            .erm-line-workspace .erm-line-scroll table { min-width:520px; }
+            .erm-line-workspace fieldset { min-width:0; }
+            @media (max-width:782px) { .erm-line-workspace .erm-line-panel { padding:14px; } .erm-line-workspace .erm-line-grid { grid-template-columns:1fr; } }
+          </style>
           <h1><?php echo esc_html__('Research Lines', 'eduardo-research-manager'); ?></h1>
           <p><?php echo esc_html__('Evidence-aware authoring for the research agenda. Claims that define a Research Line are gated by explicit evidence confirmation before Apply.', 'eduardo-research-manager'); ?></p>
 
@@ -50,46 +69,82 @@ final class Eduardo_Research_Manager_Line_Admin {
             <div class="notice notice-<?php echo esc_attr((string) $notice['type']); ?> is-dismissible"><p><?php echo esc_html((string) $notice['message']); ?></p></div>
           <?php endif; ?>
 
-          <form method="get" action="<?php echo esc_url(admin_url('tools.php')); ?>" style="display:flex;gap:12px;align-items:end;margin:12px 0 18px">
+          <p><a class="button" href="<?php echo esc_url(admin_url('admin.php?page=eduardo-research-workspace')); ?>"><?php echo esc_html__('Back to Research Dashboard', 'eduardo-research-manager'); ?></a></p>
+          <?php if ($prepared) : ?>
+            <section class="erm-line-panel">
+            <h2><?php echo esc_html__('Prepared Research Line change', 'eduardo-research-manager'); ?></h2>
+            <?php $actions = is_array($prepared['plan']['actions'] ?? null) ? count($prepared['plan']['actions']) : 0; ?>
+            <table class="widefat striped" style="max-width:900px"><tbody>
+              <tr><th scope="row"><?php echo esc_html__('Mode', 'eduardo-research-manager'); ?></th><td><?php echo esc_html(strtoupper((string) ($prepared['mode'] ?? ''))); ?></td></tr>
+              <tr><th scope="row"><?php echo esc_html__('Status', 'eduardo-research-manager'); ?></th><td><?php echo esc_html(strtoupper((string) ($prepared['status'] ?? ''))); ?></td></tr>
+              <tr><th scope="row"><?php echo esc_html__('Risk', 'eduardo-research-manager'); ?></th><td><?php echo esc_html(strtoupper((string) ($prepared['risk'] ?? ''))); ?></td></tr>
+              <tr><th scope="row"><?php echo esc_html__('Mutation actions', 'eduardo-research-manager'); ?></th><td><?php echo esc_html((string) $actions); ?></td></tr>
+              <tr><th scope="row"><?php echo esc_html__('Apply gate', 'eduardo-research-manager'); ?></th><td><?php echo ! empty($prepared['apply_allowed']) ? esc_html__('Allowed', 'eduardo-research-manager') : esc_html__('Blocked', 'eduardo-research-manager'); ?></td></tr>
+              <?php if (empty($prepared['apply_allowed']) && '' !== (string) ($prepared['apply_blocker'] ?? '')) : ?><tr><th scope="row"><?php echo esc_html__('Blocker', 'eduardo-research-manager'); ?></th><td><?php echo esc_html((string) $prepared['apply_blocker']); ?></td></tr><?php endif; ?>
+              <tr><th scope="row"><?php echo esc_html__('Plan ID', 'eduardo-research-manager'); ?></th><td><code><?php echo esc_html((string) ($prepared['plan_id'] ?? 'already-matching')); ?></code></td></tr>
+            </tbody></table>
+            <?php if (in_array((string) ($prepared['status'] ?? ''), array('create','change'), true) && ! empty($prepared['apply_allowed'])) : ?>
+              <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" style="margin-top:12px"><input type="hidden" name="action" value="eduardo_research_manager_apply_line_preview"><?php $this->render_nonce('erm_line_apply'); ?><?php submit_button(__('Apply prepared Research Line change', 'eduardo-research-manager'), 'primary', 'erm-line-submit-1', false); ?></form>
+            <?php elseif ('already-matching' === (string) ($prepared['status'] ?? '')) : ?>
+              <p><strong><?php echo esc_html__('No mutation required: the Research Line already matches the prepared structured state.', 'eduardo-research-manager'); ?></strong></p>
+            <?php else : ?>
+              <p><strong><?php echo esc_html__('Apply is blocked. Confirm the academic evidence and provide its source/reference, then prepare a new Preview.', 'eduardo-research-manager'); ?></strong></p>
+            <?php endif; ?>
+            </section>
+          <?php endif; ?>
+
+          <?php if ($last_edit && ! empty($last_edit['snapshot_id'])) : ?>
+            <section class="erm-line-panel">
+            <h2><?php echo esc_html__('Latest reversible Research Line edit', 'eduardo-research-manager'); ?></h2>
+            <p><strong><?php echo esc_html(strtoupper((string) ($last_edit['mode'] ?? ''))); ?></strong> — <?php echo esc_html((string) ($last_edit['applied_at'] ?? '')); ?></p>
+            <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>"><input type="hidden" name="action" value="eduardo_research_manager_rollback_line_edit"><?php $this->render_nonce('erm_line_rollback'); ?><?php submit_button(__('Rollback latest Research Line edit', 'eduardo-research-manager'), 'secondary', 'erm-line-submit-2', false); ?></form>
+            </section>
+          <?php endif; ?>
+          <form method="get" action="<?php echo esc_url(admin_url('tools.php')); ?>" style="display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin:12px 0 18px">
             <input type="hidden" name="page" value="eduardo-research-lines">
             <p style="margin:0"><label for="erm-line-language"><strong><?php echo esc_html__('Language', 'eduardo-research-manager'); ?></strong></label><br>
               <select id="erm-line-language" name="erm_line_language">
                 <?php foreach ($languages as $candidate) : ?><option value="<?php echo esc_attr((string) $candidate); ?>" <?php selected($language, (string) $candidate); ?>><?php echo esc_html(strtoupper((string) $candidate)); ?></option><?php endforeach; ?>
               </select>
             </p>
-            <?php submit_button(__('Filter Research Lines', 'eduardo-research-manager'), 'secondary', 'submit', false); ?>
+            <?php submit_button(__('Filter Research Lines', 'eduardo-research-manager'), 'secondary', 'erm-line-submit-3', false); ?>
           </form>
 
-          <h2><?php echo esc_html__('Create Research Line', 'eduardo-research-manager'); ?></h2>
-          <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" style="max-width:1050px">
-            <input type="hidden" name="action" value="eduardo_research_manager_preview_line">
-            <input type="hidden" name="editor_mode" value="create">
-            <?php wp_nonce_field('erm_line_preview'); ?>
-            <?php $this->render_fields(array('language'=>$language,'status'=>'draft','evidence_status'=>'verified','research_status'=>'planned','order'=>'100','topics'=>array(),'methods'=>array()), $languages, 'create'); ?>
-            <?php $this->render_evidence_fields('create'); ?>
-            <?php submit_button(__('Preview new Research Line', 'eduardo-research-manager'), 'secondary', 'submit', false); ?>
-          </form>
-
+          <section class="erm-line-panel">
           <h2><?php echo esc_html(sprintf('Existing Research Lines — %s', strtoupper($language))); ?></h2>
           <?php if (is_wp_error($rows)) : ?>
             <div class="notice notice-error inline"><p><?php echo esc_html($rows->get_error_message()); ?></p></div>
           <?php elseif (! $rows) : ?>
             <p><?php echo esc_html__('No first-class Research Lines exist in this language yet.', 'eduardo-research-manager'); ?></p>
           <?php else : ?>
-            <table class="widefat striped" style="max-width:1100px"><thead><tr><th><?php echo esc_html__('Research Line', 'eduardo-research-manager'); ?></th><th><?php echo esc_html__('Research status', 'eduardo-research-manager'); ?></th><th><?php echo esc_html__('Evidence', 'eduardo-research-manager'); ?></th><th><?php echo esc_html__('Order', 'eduardo-research-manager'); ?></th><th><?php echo esc_html__('Action', 'eduardo-research-manager'); ?></th></tr></thead><tbody>
+            <div class="erm-line-scroll" role="region" tabindex="0" aria-label="<?php echo esc_attr__('Existing Research Lines', 'eduardo-research-manager'); ?>"><table class="widefat striped"><thead><tr><th scope="col"><?php echo esc_html__('Research Line', 'eduardo-research-manager'); ?></th><th scope="col"><?php echo esc_html__('Research status', 'eduardo-research-manager'); ?></th><th scope="col"><?php echo esc_html__('Evidence', 'eduardo-research-manager'); ?></th><th scope="col"><?php echo esc_html__('Order', 'eduardo-research-manager'); ?></th><th scope="col"><?php echo esc_html__('Action', 'eduardo-research-manager'); ?></th></tr></thead><tbody>
               <?php foreach ($rows as $row) : ?>
                 <tr>
                   <td><strong><?php echo esc_html((string) $row['title']); ?></strong><br><code><?php echo esc_html((string) $row['slug']); ?></code></td>
                   <td><?php echo esc_html(strtoupper((string) $row['research_status'])); ?></td>
                   <td><?php echo esc_html(strtoupper((string) $row['evidence_status'])); ?></td>
                   <td><?php echo esc_html((string) $row['order']); ?></td>
-                  <td><a href="<?php echo esc_url($this->url(array('erm_line_language'=>$language,'erm_line_id'=>(int) $row['post_id']))); ?>"><?php echo esc_html__('Edit structured Line', 'eduardo-research-manager'); ?></a></td>
+                  <td><a href="<?php echo esc_url($this->url(array('erm_line_language'=>$language,'erm_line_id'=>(int) $row['post_id']))); ?>"><?php echo esc_html(sprintf(__('Edit structured Line: %s', 'eduardo-research-manager'), (string) $row['title'])); ?></a></td>
                 </tr>
               <?php endforeach; ?>
-            </tbody></table>
+            </tbody></table></div>
           <?php endif; ?>
 
+          </section>
+          <details class="erm-line-panel"<?php if (0 === $selected_id) : ?> open<?php endif; ?>>
+          <summary><?php echo esc_html__('Create Research Line', 'eduardo-research-manager'); ?></summary>
+          <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" style="max-width:1050px">
+            <input type="hidden" name="action" value="eduardo_research_manager_preview_line">
+            <input type="hidden" name="editor_mode" value="create">
+            <?php $this->render_nonce('erm_line_preview'); ?>
+            <?php $this->render_fields(array('language'=>$language,'status'=>'draft','evidence_status'=>'verified','research_status'=>'planned','order'=>'100','topics'=>array(),'methods'=>array()), $languages, 'create'); ?>
+            <?php $this->render_evidence_fields('create'); ?>
+            <?php submit_button(__('Preview new Research Line', 'eduardo-research-manager'), 'secondary', 'erm-line-submit-4', false); ?>
+          </form>
+
+          </details>
           <?php if ($selected_id > 0) : ?>
+            <section class="erm-line-panel">
             <h2><?php echo esc_html__('Edit selected Research Line', 'eduardo-research-manager'); ?></h2>
             <?php if (is_wp_error($selected)) : ?>
               <div class="notice notice-error inline"><p><?php echo esc_html($selected->get_error_message()); ?></p></div>
@@ -100,42 +155,21 @@ final class Eduardo_Research_Manager_Line_Admin {
                 <input type="hidden" name="action" value="eduardo_research_manager_preview_line">
                 <input type="hidden" name="editor_mode" value="update">
                 <input type="hidden" name="post_id" value="<?php echo esc_attr((string) $selected_id); ?>">
-                <?php wp_nonce_field('erm_line_preview'); ?>
+                <?php $this->render_nonce('erm_line_preview'); ?>
                 <?php $this->render_fields($selected, $languages, 'update'); ?>
                 <?php $this->render_evidence_fields('update'); ?>
-                <?php submit_button(__('Preview Research Line changes', 'eduardo-research-manager'), 'secondary', 'submit', false); ?>
+                <?php submit_button(__('Preview Research Line changes', 'eduardo-research-manager'), 'secondary', 'erm-line-submit-5', false); ?>
               </form>
             <?php endif; ?>
+            </section>
           <?php endif; ?>
 
-          <?php if ($prepared) : ?>
-            <h2><?php echo esc_html__('Prepared Research Line change', 'eduardo-research-manager'); ?></h2>
-            <?php $actions = is_array($prepared['plan']['actions'] ?? null) ? count($prepared['plan']['actions']) : 0; ?>
-            <table class="widefat striped" style="max-width:900px"><tbody>
-              <tr><th><?php echo esc_html__('Mode', 'eduardo-research-manager'); ?></th><td><?php echo esc_html(strtoupper((string) ($prepared['mode'] ?? ''))); ?></td></tr>
-              <tr><th><?php echo esc_html__('Status', 'eduardo-research-manager'); ?></th><td><?php echo esc_html(strtoupper((string) ($prepared['status'] ?? ''))); ?></td></tr>
-              <tr><th><?php echo esc_html__('Risk', 'eduardo-research-manager'); ?></th><td><?php echo esc_html(strtoupper((string) ($prepared['risk'] ?? ''))); ?></td></tr>
-              <tr><th><?php echo esc_html__('Mutation actions', 'eduardo-research-manager'); ?></th><td><?php echo esc_html((string) $actions); ?></td></tr>
-              <tr><th><?php echo esc_html__('Apply gate', 'eduardo-research-manager'); ?></th><td><?php echo ! empty($prepared['apply_allowed']) ? esc_html__('Allowed', 'eduardo-research-manager') : esc_html__('Blocked', 'eduardo-research-manager'); ?></td></tr>
-              <?php if (empty($prepared['apply_allowed']) && '' !== (string) ($prepared['apply_blocker'] ?? '')) : ?><tr><th><?php echo esc_html__('Blocker', 'eduardo-research-manager'); ?></th><td><?php echo esc_html((string) $prepared['apply_blocker']); ?></td></tr><?php endif; ?>
-              <tr><th><?php echo esc_html__('Plan ID', 'eduardo-research-manager'); ?></th><td><code><?php echo esc_html((string) ($prepared['plan_id'] ?? 'already-matching')); ?></code></td></tr>
-            </tbody></table>
-            <?php if (in_array((string) ($prepared['status'] ?? ''), array('create','change'), true) && ! empty($prepared['apply_allowed'])) : ?>
-              <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" style="margin-top:12px"><input type="hidden" name="action" value="eduardo_research_manager_apply_line_preview"><?php wp_nonce_field('erm_line_apply'); ?><?php submit_button(__('Apply prepared Research Line change', 'eduardo-research-manager'), 'primary', 'submit', false); ?></form>
-            <?php elseif ('already-matching' === (string) ($prepared['status'] ?? '')) : ?>
-              <p><strong><?php echo esc_html__('No mutation required: the Research Line already matches the prepared structured state.', 'eduardo-research-manager'); ?></strong></p>
-            <?php else : ?>
-              <p><strong><?php echo esc_html__('Apply is blocked. Confirm the academic evidence and provide its source/reference, then prepare a new Preview.', 'eduardo-research-manager'); ?></strong></p>
-            <?php endif; ?>
-          <?php endif; ?>
-
-          <?php if ($last_edit && ! empty($last_edit['snapshot_id'])) : ?>
-            <h2><?php echo esc_html__('Latest reversible Research Line edit', 'eduardo-research-manager'); ?></h2>
-            <p><strong><?php echo esc_html(strtoupper((string) ($last_edit['mode'] ?? ''))); ?></strong> — <?php echo esc_html((string) ($last_edit['applied_at'] ?? '')); ?></p>
-            <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>"><input type="hidden" name="action" value="eduardo_research_manager_rollback_line_edit"><?php wp_nonce_field('erm_line_rollback'); ?><?php submit_button(__('Rollback latest Research Line edit', 'eduardo-research-manager'), 'secondary', 'submit', false); ?></form>
-          <?php endif; ?>
         </div>
         <?php
+    }
+
+    private function render_nonce(string $action): void {
+        echo str_replace(array(' id="_wpnonce"', ' id="_wp_http_referer"'), '', wp_nonce_field($action, '_wpnonce', true, false));
     }
 
     public function handle_preview(): void {
@@ -243,20 +277,20 @@ final class Eduardo_Research_Manager_Line_Admin {
         }
         $evidence_statuses = is_array($catalogs['evidence_statuses'] ?? null) ? array_reverse($catalogs['evidence_statuses'], true) : array();
         ?>
-        <table class="form-table" role="presentation"><tbody>
-          <tr><th><label for="<?php echo esc_attr($prefix . 'title'); ?>"><?php echo esc_html__('Title', 'eduardo-research-manager'); ?></label></th><td><input class="large-text" id="<?php echo esc_attr($prefix . 'title'); ?>" name="title" value="<?php echo esc_attr((string) ($record['title'] ?? '')); ?>" required></td></tr>
-          <?php if ('create' === $mode) : ?><tr><th><label for="<?php echo esc_attr($prefix . 'slug'); ?>"><?php echo esc_html__('Slug', 'eduardo-research-manager'); ?></label></th><td><input class="regular-text" id="<?php echo esc_attr($prefix . 'slug'); ?>" name="slug"><p class="description"><?php echo esc_html__('Optional; generated from the title when empty.', 'eduardo-research-manager'); ?></p></td></tr><?php else : ?><tr><th><?php echo esc_html__('Permanent slug', 'eduardo-research-manager'); ?></th><td><code><?php echo esc_html((string) ($record['slug'] ?? '')); ?></code></td></tr><?php endif; ?>
-          <tr><th><label for="<?php echo esc_attr($prefix . 'language'); ?>"><?php echo esc_html__('Language', 'eduardo-research-manager'); ?></label></th><td><select id="<?php echo esc_attr($prefix . 'language'); ?>" name="language"><?php foreach ($languages as $candidate) : ?><option value="<?php echo esc_attr((string) $candidate); ?>" <?php selected((string) ($record['language'] ?? ''), (string) $candidate); ?>><?php echo esc_html(strtoupper((string) $candidate)); ?></option><?php endforeach; ?></select></td></tr>
-          <?php if ('create' === $mode) : ?><tr><th><label for="<?php echo esc_attr($prefix . 'status'); ?>"><?php echo esc_html__('Initial WordPress status', 'eduardo-research-manager'); ?></label></th><td><select id="<?php echo esc_attr($prefix . 'status'); ?>" name="status"><option value="draft" <?php selected((string) ($record['status'] ?? ''), 'draft'); ?>><?php echo esc_html__('Draft', 'eduardo-research-manager'); ?></option><option value="publish" <?php selected((string) ($record['status'] ?? ''), 'publish'); ?>><?php echo esc_html__('Publish', 'eduardo-research-manager'); ?></option></select></td></tr><?php else : ?><tr><th><?php echo esc_html__('WordPress status', 'eduardo-research-manager'); ?></th><td><?php echo esc_html(strtoupper((string) ($record['status'] ?? ''))); ?></td></tr><?php endif; ?>
-          <tr><th><label for="<?php echo esc_attr($prefix . 'evidence-status'); ?>"><?php echo esc_html__('Evidence status', 'eduardo-research-manager'); ?></label></th><td><select id="<?php echo esc_attr($prefix . 'evidence-status'); ?>" name="evidence_status"><?php foreach ($evidence_statuses as $value => $label) : ?><option value="<?php echo esc_attr((string) $value); ?>" <?php selected((string) ($record['evidence_status'] ?? ''), (string) $value); ?>><?php echo esc_html((string) $label); ?></option><?php endforeach; ?></select></td></tr>
-          <tr><th><label for="<?php echo esc_attr($prefix . 'research-status'); ?>"><?php echo esc_html__('Research status', 'eduardo-research-manager'); ?></label></th><td><input class="regular-text" id="<?php echo esc_attr($prefix . 'research-status'); ?>" name="research_status" value="<?php echo esc_attr((string) ($record['research_status'] ?? 'planned')); ?>"><p class="description"><?php echo esc_html__('Examples: planned, active, completed. The Manager stores only the bounded Theme metadata value.', 'eduardo-research-manager'); ?></p></td></tr>
-          <tr><th><label for="<?php echo esc_attr($prefix . 'order'); ?>"><?php echo esc_html__('Display order', 'eduardo-research-manager'); ?></label></th><td><input type="number" class="small-text" id="<?php echo esc_attr($prefix . 'order'); ?>" name="order" min="0" max="9999" value="<?php echo esc_attr((string) ($record['order'] ?? '100')); ?>"></td></tr>
-          <tr><th><label for="<?php echo esc_attr($prefix . 'excerpt'); ?>"><?php echo esc_html__('Summary', 'eduardo-research-manager'); ?></label></th><td><textarea class="large-text" rows="3" id="<?php echo esc_attr($prefix . 'excerpt'); ?>" name="excerpt"><?php echo esc_textarea((string) ($record['excerpt'] ?? '')); ?></textarea></td></tr>
-          <tr><th><label for="<?php echo esc_attr($prefix . 'question'); ?>"><?php echo esc_html__('Central research question', 'eduardo-research-manager'); ?></label></th><td><textarea class="large-text" rows="4" id="<?php echo esc_attr($prefix . 'question'); ?>" name="central_question"><?php echo esc_textarea((string) ($record['central_question'] ?? '')); ?></textarea></td></tr>
-          <tr><th><label for="<?php echo esc_attr($prefix . 'topics'); ?>"><?php echo esc_html__('Topics', 'eduardo-research-manager'); ?></label></th><td><textarea class="large-text" rows="5" id="<?php echo esc_attr($prefix . 'topics'); ?>" name="topics"><?php echo esc_textarea($topics); ?></textarea><p class="description"><?php echo esc_html__('One topic per line.', 'eduardo-research-manager'); ?></p></td></tr>
-          <tr><th><label for="<?php echo esc_attr($prefix . 'methods'); ?>"><?php echo esc_html__('Methods', 'eduardo-research-manager'); ?></label></th><td><textarea class="large-text" rows="5" id="<?php echo esc_attr($prefix . 'methods'); ?>" name="methods"><?php echo esc_textarea($methods); ?></textarea><p class="description"><?php echo esc_html__('One method per line.', 'eduardo-research-manager'); ?></p></td></tr>
-          <tr><th><label for="<?php echo esc_attr($prefix . 'content'); ?>"><?php echo esc_html__('Extended content', 'eduardo-research-manager'); ?></label></th><td><textarea class="large-text code" rows="8" id="<?php echo esc_attr($prefix . 'content'); ?>" name="content"><?php echo esc_textarea((string) ($record['content'] ?? '')); ?></textarea></td></tr>
-        </tbody></table>
+        <div class="erm-line-grid">
+          <div class="erm-line-field"><label for="<?php echo esc_attr($prefix . 'title'); ?>"><?php echo esc_html__('Title', 'eduardo-research-manager'); ?></label><input class="large-text" id="<?php echo esc_attr($prefix . 'title'); ?>" name="title" value="<?php echo esc_attr((string) ($record['title'] ?? '')); ?>" required></div>
+          <?php if ('create' === $mode) : ?><div class="erm-line-field"><label for="<?php echo esc_attr($prefix . 'slug'); ?>"><?php echo esc_html__('Slug', 'eduardo-research-manager'); ?></label><input class="regular-text" id="<?php echo esc_attr($prefix . 'slug'); ?>" name="slug"><p class="description"><?php echo esc_html__('Optional; generated from the title when empty.', 'eduardo-research-manager'); ?></p></div><?php else : ?><div class="erm-line-field"><strong><?php echo esc_html__('Permanent slug', 'eduardo-research-manager'); ?></strong><code><?php echo esc_html((string) ($record['slug'] ?? '')); ?></code></div><?php endif; ?>
+          <div class="erm-line-field"><label for="<?php echo esc_attr($prefix . 'language'); ?>"><?php echo esc_html__('Language', 'eduardo-research-manager'); ?></label><select id="<?php echo esc_attr($prefix . 'language'); ?>" name="language"><?php foreach ($languages as $candidate) : ?><option value="<?php echo esc_attr((string) $candidate); ?>" <?php selected((string) ($record['language'] ?? ''), (string) $candidate); ?>><?php echo esc_html(strtoupper((string) $candidate)); ?></option><?php endforeach; ?></select></div>
+          <?php if ('create' === $mode) : ?><div class="erm-line-field"><label for="<?php echo esc_attr($prefix . 'status'); ?>"><?php echo esc_html__('Initial WordPress status', 'eduardo-research-manager'); ?></label><select id="<?php echo esc_attr($prefix . 'status'); ?>" name="status"><option value="draft" <?php selected((string) ($record['status'] ?? ''), 'draft'); ?>><?php echo esc_html__('Draft', 'eduardo-research-manager'); ?></option><option value="publish" <?php selected((string) ($record['status'] ?? ''), 'publish'); ?>><?php echo esc_html__('Publish', 'eduardo-research-manager'); ?></option></select></div><?php else : ?><div class="erm-line-field"><strong><?php echo esc_html__('WordPress status', 'eduardo-research-manager'); ?></strong><?php echo esc_html(strtoupper((string) ($record['status'] ?? ''))); ?></div><?php endif; ?>
+          <div class="erm-line-field"><label for="<?php echo esc_attr($prefix . 'evidence-status'); ?>"><?php echo esc_html__('Evidence status', 'eduardo-research-manager'); ?></label><select id="<?php echo esc_attr($prefix . 'evidence-status'); ?>" name="evidence_status"><?php foreach ($evidence_statuses as $value => $label) : ?><option value="<?php echo esc_attr((string) $value); ?>" <?php selected((string) ($record['evidence_status'] ?? ''), (string) $value); ?>><?php echo esc_html((string) $label); ?></option><?php endforeach; ?></select></div>
+          <div class="erm-line-field"><label for="<?php echo esc_attr($prefix . 'research-status'); ?>"><?php echo esc_html__('Research status', 'eduardo-research-manager'); ?></label><input class="regular-text" id="<?php echo esc_attr($prefix . 'research-status'); ?>" name="research_status" value="<?php echo esc_attr((string) ($record['research_status'] ?? 'planned')); ?>"><p class="description"><?php echo esc_html__('Examples: planned, active, completed. The Manager stores only the bounded Theme metadata value.', 'eduardo-research-manager'); ?></p></div>
+          <div class="erm-line-field"><label for="<?php echo esc_attr($prefix . 'order'); ?>"><?php echo esc_html__('Display order', 'eduardo-research-manager'); ?></label><input type="number" class="small-text" id="<?php echo esc_attr($prefix . 'order'); ?>" name="order" min="0" max="9999" value="<?php echo esc_attr((string) ($record['order'] ?? '100')); ?>"></div>
+          <div class="erm-line-field erm-line-field-full"><label for="<?php echo esc_attr($prefix . 'excerpt'); ?>"><?php echo esc_html__('Summary', 'eduardo-research-manager'); ?></label><textarea class="large-text" rows="3" id="<?php echo esc_attr($prefix . 'excerpt'); ?>" name="excerpt"><?php echo esc_textarea((string) ($record['excerpt'] ?? '')); ?></textarea></div>
+          <div class="erm-line-field erm-line-field-full"><label for="<?php echo esc_attr($prefix . 'question'); ?>"><?php echo esc_html__('Central research question', 'eduardo-research-manager'); ?></label><textarea class="large-text" rows="4" id="<?php echo esc_attr($prefix . 'question'); ?>" name="central_question"><?php echo esc_textarea((string) ($record['central_question'] ?? '')); ?></textarea></div>
+          <div class="erm-line-field erm-line-field-full"><label for="<?php echo esc_attr($prefix . 'topics'); ?>"><?php echo esc_html__('Topics', 'eduardo-research-manager'); ?></label><textarea class="large-text" rows="5" id="<?php echo esc_attr($prefix . 'topics'); ?>" name="topics"><?php echo esc_textarea($topics); ?></textarea><p class="description"><?php echo esc_html__('One topic per line.', 'eduardo-research-manager'); ?></p></div>
+          <div class="erm-line-field erm-line-field-full"><label for="<?php echo esc_attr($prefix . 'methods'); ?>"><?php echo esc_html__('Methods', 'eduardo-research-manager'); ?></label><textarea class="large-text" rows="5" id="<?php echo esc_attr($prefix . 'methods'); ?>" name="methods"><?php echo esc_textarea($methods); ?></textarea><p class="description"><?php echo esc_html__('One method per line.', 'eduardo-research-manager'); ?></p></div>
+          <div class="erm-line-field erm-line-field-full"><label for="<?php echo esc_attr($prefix . 'content'); ?>"><?php echo esc_html__('Extended content', 'eduardo-research-manager'); ?></label><textarea class="large-text code" rows="8" id="<?php echo esc_attr($prefix . 'content'); ?>" name="content"><?php echo esc_textarea((string) ($record['content'] ?? '')); ?></textarea></div>
+        </div>
         <?php
     }
 
@@ -266,8 +300,8 @@ final class Eduardo_Research_Manager_Line_Admin {
         <fieldset style="border:1px solid #c3c4c7;padding:14px 16px;margin:12px 0 16px;max-width:1000px">
           <legend><strong><?php echo esc_html__('Academic evidence gate', 'eduardo-research-manager'); ?></strong></legend>
           <label><input type="checkbox" name="evidence_confirmed" value="1"> <?php echo esc_html__('I have verified that the evidence/source supports this Research Line mutation.', 'eduardo-research-manager'); ?></label>
-          <p><label for="<?php echo esc_attr($prefix . 'evidence-reference'); ?>"><strong><?php echo esc_html__('Evidence source/reference', 'eduardo-research-manager'); ?></strong></label><br><input class="large-text" id="<?php echo esc_attr($prefix . 'evidence-reference'); ?>" name="evidence_reference" placeholder="content/research-statement/... or another controlled source"></p>
-          <p class="description"><?php echo esc_html__('Evidence-sensitive changes cannot be applied without confirmation and a non-empty reference. Editorial-only changes may remain applyable without it.', 'eduardo-research-manager'); ?></p>
+          <p><label for="<?php echo esc_attr($prefix . 'evidence-reference'); ?>"><strong><?php echo esc_html__('Evidence source/reference', 'eduardo-research-manager'); ?></strong></label><br><input class="large-text" id="<?php echo esc_attr($prefix . 'evidence-reference'); ?>" name="evidence_reference" aria-describedby="<?php echo esc_attr($prefix . 'evidence-help'); ?>" placeholder="content/research-statement/... or another controlled source"></p>
+          <p class="description" id="<?php echo esc_attr($prefix . 'evidence-help'); ?>"><?php echo esc_html__('Evidence-sensitive changes cannot be applied without confirmation and a non-empty reference. Editorial-only changes may remain applyable without it.', 'eduardo-research-manager'); ?></p>
         </fieldset>
         <?php
     }
