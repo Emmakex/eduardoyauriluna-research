@@ -1,0 +1,27 @@
+{
+  "action": "page.slot.update",
+  "command_id": "cmd-v2-eduardo-about-es-20261201-01",
+  "command_sha256": "68dc700ebc35a22430cce84db499fab8a3f7e9f8b982a9af3234b0f1f7cf4c14",
+  "correlation": {
+    "operation_id": "erm-operation-0b2deb0d11c04c3e8af26195baff0a0c",
+    "plan_id": "erm-remote-plan-8e3906c65f603cf26733-e3b55084"
+  },
+  "preflight": {
+    "checked": true,
+    "granted": true,
+    "read_only": false,
+    "required_capabilities": [
+      "pages.write",
+      "operations.rollback"
+    ]
+  },
+  "resource": {
+    "key": "about",
+    "language": "es",
+    "slot": "lead"
+  },
+  "status": "success",
+  "tenant": "eduardo-research",
+  "verified": true,
+  "version": "1"
+}
