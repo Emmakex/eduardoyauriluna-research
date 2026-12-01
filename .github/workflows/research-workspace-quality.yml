@@ -108,6 +108,7 @@ jobs:
           ob_start(); (new Eduardo_Research_Manager_Workspace())->render(); $html=(string)ob_get_clean();
           foreach ([
               "Research Workspace","GREENFIELD","Authoring workspace","Operating model",
+              "Research Dashboard","erm-research-dashboard","Manage academic profile and CV","Review academic connections","Research collections","Publications and working papers","Research projects","Research software","Research datasets","Technical settings and governance","authenticated","verified links","public APIs","erm_object_kind=output","erm_object_kind=project","erm_object_kind=software","erm_object_kind=dataset","scope=\"row\"","1 EN/ES local records",
               "Greenfield Site &amp; Pages","Academic Evidence","Research Lines","Research Objects","Research Insights","EN/ES Translations",
               "2 EN/ES lines","1 EN/ES objects","1 EN/ES insights","1 evidence records","1 bilateral pairs",
               "admin.php?page=eduardo-research-manager","admin.php?page=eduardo-research-evidence","admin.php?page=eduardo-research-lines",
@@ -116,6 +117,9 @@ jobs:
           ] as $needle) {
               if (false===strpos($html,$needle)) { fwrite(STDERR,"missing workspace marker: {$needle}\n"); exit(1); }
           }
+          if (strpos($html,"Authoring workspace") >= strpos($html,"Technical settings and governance") || strpos($html,"Research collections") >= strpos($html,"Technical settings and governance")) { fwrite(STDERR,"Technical settings must follow academic workflows\n"); exit(1); }
+          if (1!==substr_count($html,"id=\"erm-research-dashboard\"")) { fwrite(STDERR,"Dashboard container is missing or duplicated\n"); exit(1); }
+
           ' --allow-root
 
       - name: Register Research admin menu and authoring submenus
