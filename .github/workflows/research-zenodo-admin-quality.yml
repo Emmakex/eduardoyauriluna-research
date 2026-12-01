@@ -114,6 +114,7 @@ jobs:
           $admin=new Eduardo_Research_Manager_Zenodo_Admin();
           $admin->register();
           if (! has_action("admin_post_eduardo_research_zenodo_preview",[$admin,"handle_preview"])) { fwrite(STDERR,"Zenodo Preview action missing\n"); exit(1); }
+          if (! has_action("eduardo_research_academic_connections_sections",[$admin,"render"])) { fwrite(STDERR,"Zenodo Connections mount missing\n"); exit(1); }
           ob_start(); $admin->render(); $html=(string)ob_get_clean();
           foreach (["Zenodo published records","SANDBOX","EXACT VERIFIED ORCID IN CREATOR METADATA","0000-0002-1825-0097","Preview Zenodo records and DOI reconciliation","Deposit write / publish","DISABLED"] as $needle) {
               if (false===strpos($html,$needle)) { fwrite(STDERR,"missing Zenodo admin marker: {$needle}\n"); exit(1); }

@@ -10,7 +10,7 @@ final class Eduardo_Research_Manager_GitHub_Admin {
 
     public function register(): void {
         add_action('admin_post_eduardo_research_github_preview', array($this, 'handle_preview'));
-        add_action('admin_footer-tools_page_eduardo-research-connections', array($this, 'render'));
+        add_action('eduardo_research_academic_connections_sections', array($this, 'render'));
     }
 
     public function render(): void {
@@ -28,9 +28,8 @@ final class Eduardo_Research_Manager_GitHub_Admin {
         $local = is_array($preview['local_software'] ?? null) ? $preview['local_software'] : array();
         $comparison = is_array($preview['comparison'] ?? null) ? $preview['comparison'] : array();
         ?>
-        <div class="wrap" id="eduardo-research-github-connections" style="margin-top:28px">
-          <hr style="margin:24px 0">
-          <h2><?php echo esc_html__('GitHub Research Software repository', 'eduardo-research-manager'); ?></h2>
+        <section class="erm-provider-section" id="eduardo-research-github-connections" aria-labelledby="erm-github-heading">
+          <h2 id="erm-github-heading"><?php echo esc_html__('GitHub Research Software repository', 'eduardo-research-manager'); ?></h2>
           <p><?php echo esc_html__('Select one exact GitHub repository. Research Manager reads only that repository; it never lists, scans or auto-classifies repositories from an account or organization.', 'eduardo-research-manager'); ?></p>
 
           <?php if ($notice) : ?>
@@ -38,22 +37,22 @@ final class Eduardo_Research_Manager_GitHub_Admin {
           <?php endif; ?>
 
           <table class="widefat striped" style="max-width:1000px"><tbody>
-            <tr><th><?php echo esc_html__('Selection basis', 'eduardo-research-manager'); ?></th><td><code><?php echo esc_html__('ONE EXPLICIT EXACT REPOSITORY', 'eduardo-research-manager'); ?></code></td></tr>
-            <tr><th><?php echo esc_html__('GitHub API', 'eduardo-research-manager'); ?></th><td><strong><?php echo esc_html__('PUBLIC READ', 'eduardo-research-manager'); ?></strong></td></tr>
-            <tr><th><?php echo esc_html__('Optional token', 'eduardo-research-manager'); ?></th><td><strong><?php echo ! empty($configuration['optional_token_set']) ? esc_html__('CONFIGURED', 'eduardo-research-manager') : esc_html__('NOT SET — public API still available', 'eduardo-research-manager'); ?></strong></td></tr>
-            <tr><th><?php echo esc_html__('Account / organization repository listing', 'eduardo-research-manager'); ?></th><td><strong><?php echo esc_html__('DISABLED', 'eduardo-research-manager'); ?></strong></td></tr>
-            <tr><th><?php echo esc_html__('Repository search / GraphQL discovery', 'eduardo-research-manager'); ?></th><td><strong><?php echo esc_html__('DISABLED', 'eduardo-research-manager'); ?></strong></td></tr>
-            <tr><th><?php echo esc_html__('Automatic Research Software apply', 'eduardo-research-manager'); ?></th><td><strong><?php echo esc_html__('DISABLED', 'eduardo-research-manager'); ?></strong></td></tr>
-            <tr><th><?php echo esc_html__('GitHub writes', 'eduardo-research-manager'); ?></th><td><strong><?php echo esc_html__('DISABLED', 'eduardo-research-manager'); ?></strong></td></tr>
+            <tr><th scope="row"><?php echo esc_html__('Selection basis', 'eduardo-research-manager'); ?></th><td><code><?php echo esc_html__('ONE EXPLICIT EXACT REPOSITORY', 'eduardo-research-manager'); ?></code></td></tr>
+            <tr><th scope="row"><?php echo esc_html__('GitHub API', 'eduardo-research-manager'); ?></th><td><strong><?php echo esc_html__('PUBLIC READ', 'eduardo-research-manager'); ?></strong></td></tr>
+            <tr><th scope="row"><?php echo esc_html__('Optional token', 'eduardo-research-manager'); ?></th><td><strong><?php echo ! empty($configuration['optional_token_set']) ? esc_html__('CONFIGURED', 'eduardo-research-manager') : esc_html__('NOT SET — public API still available', 'eduardo-research-manager'); ?></strong></td></tr>
+            <tr><th scope="row"><?php echo esc_html__('Account / organization repository listing', 'eduardo-research-manager'); ?></th><td><strong><?php echo esc_html__('DISABLED', 'eduardo-research-manager'); ?></strong></td></tr>
+            <tr><th scope="row"><?php echo esc_html__('Repository search / GraphQL discovery', 'eduardo-research-manager'); ?></th><td><strong><?php echo esc_html__('DISABLED', 'eduardo-research-manager'); ?></strong></td></tr>
+            <tr><th scope="row"><?php echo esc_html__('Automatic Research Software apply', 'eduardo-research-manager'); ?></th><td><strong><?php echo esc_html__('DISABLED', 'eduardo-research-manager'); ?></strong></td></tr>
+            <tr><th scope="row"><?php echo esc_html__('GitHub writes', 'eduardo-research-manager'); ?></th><td><strong><?php echo esc_html__('DISABLED', 'eduardo-research-manager'); ?></strong></td></tr>
           </tbody></table>
 
           <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" style="margin-top:16px;max-width:1000px">
             <input type="hidden" name="action" value="eduardo_research_github_preview">
             <?php wp_nonce_field('erm_github_preview'); ?>
             <label for="eduardo-research-github-repository"><strong><?php echo esc_html__('Selected repository', 'eduardo-research-manager'); ?></strong></label>
-            <p class="description"><?php echo esc_html__('Enter exactly github.com/owner/repository or owner/repository. Paths such as /issues, /tree, account URLs and search URLs are rejected.', 'eduardo-research-manager'); ?></p>
-            <div style="display:flex;gap:8px;align-items:center;max-width:900px">
-              <input id="eduardo-research-github-repository" name="repository" type="text" class="regular-text code" style="flex:1;max-width:none" value="<?php echo esc_attr($selected); ?>" placeholder="Emmakex/research-tool" required>
+            <p class="description" id="erm-github-repository-help"><?php echo esc_html__('Enter exactly github.com/owner/repository or owner/repository. Paths such as /issues, /tree, account URLs and search URLs are rejected.', 'eduardo-research-manager'); ?></p>
+            <div class="erm-repository-row">
+              <input id="eduardo-research-github-repository" aria-describedby="erm-github-repository-help" name="repository" type="text" class="regular-text code"  value="<?php echo esc_attr($selected); ?>" placeholder="Emmakex/research-tool" required>
               <?php submit_button(__('Preview selected GitHub repository', 'eduardo-research-manager'), 'primary', 'submit', false); ?>
             </div>
           </form>
@@ -74,36 +73,36 @@ final class Eduardo_Research_Manager_GitHub_Admin {
             </div>
 
             <table class="widefat striped" style="max-width:1100px"><tbody>
-              <tr><th><?php echo esc_html__('Selected repository', 'eduardo-research-manager'); ?></th><td><code><?php echo esc_html($selected); ?></code><?php if ('' !== (string) ($remote['html_url'] ?? '')) : ?> — <a href="<?php echo esc_url((string) $remote['html_url']); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html__('Open repository', 'eduardo-research-manager'); ?></a><?php endif; ?></td></tr>
-              <tr><th><?php echo esc_html__('Description', 'eduardo-research-manager'); ?></th><td><?php echo esc_html((string) ($remote['description'] ?? '')); ?></td></tr>
-              <tr><th><?php echo esc_html__('Default branch', 'eduardo-research-manager'); ?></th><td><code><?php echo esc_html((string) ($remote['default_branch'] ?? '')); ?></code></td></tr>
-              <tr><th><?php echo esc_html__('License', 'eduardo-research-manager'); ?></th><td><code><?php echo esc_html((string) ($remote['license_spdx'] ?? '')); ?></code><?php if ('' !== (string) ($remote['license_name'] ?? '')) : ?> — <?php echo esc_html((string) $remote['license_name']); ?><?php endif; ?></td></tr>
-              <tr><th><?php echo esc_html__('Topics', 'eduardo-research-manager'); ?></th><td><?php echo esc_html(implode(', ', array_map('strval', is_array($remote['topics'] ?? null) ? $remote['topics'] : array()))); ?></td></tr>
-              <tr><th><?php echo esc_html__('Repository state', 'eduardo-research-manager'); ?></th><td><?php echo ! empty($remote['archived']) ? esc_html__('ARCHIVED', 'eduardo-research-manager') : esc_html__('ACTIVE', 'eduardo-research-manager'); ?> · <?php echo ! empty($remote['fork']) ? esc_html__('FORK', 'eduardo-research-manager') : esc_html__('SOURCE / NON-FORK', 'eduardo-research-manager'); ?><?php if ('' !== (string) ($remote['visibility'] ?? '')) : ?> · <code><?php echo esc_html(strtoupper((string) $remote['visibility'])); ?></code><?php endif; ?></td></tr>
-              <tr><th><?php echo esc_html__('Activity', 'eduardo-research-manager'); ?></th><td><?php echo esc_html(sprintf('★ %d · forks %d · open issues %d', (int) ($remote['stargazers_count'] ?? 0), (int) ($remote['forks_count'] ?? 0), (int) ($remote['open_issues_count'] ?? 0))); ?></td></tr>
-              <tr><th><?php echo esc_html__('Last push', 'eduardo-research-manager'); ?></th><td><code><?php echo esc_html((string) ($remote['pushed_at'] ?? '')); ?></code></td></tr>
-              <tr><th><?php echo esc_html__('Latest release', 'eduardo-research-manager'); ?></th><td><?php if ($release) : ?><code><?php echo esc_html((string) ($release['tag_name'] ?? '')); ?></code><?php if ('' !== (string) ($release['published_at'] ?? '')) : ?> — <?php echo esc_html((string) $release['published_at']); ?><?php endif; ?><?php if ('' !== (string) ($release['html_url'] ?? '')) : ?> — <a href="<?php echo esc_url((string) $release['html_url']); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html__('Open release', 'eduardo-research-manager'); ?></a><?php endif; ?><?php else : ?><?php echo esc_html__('No latest release was returned.', 'eduardo-research-manager'); ?><?php endif; ?></td></tr>
-              <tr><th><?php echo esc_html__('CITATION.cff', 'eduardo-research-manager'); ?></th><td><strong><?php echo ! empty($citation['present']) ? esc_html__('PRESENT', 'eduardo-research-manager') : esc_html__('NOT FOUND', 'eduardo-research-manager'); ?></strong><?php if (! empty($citation['present']) && '' !== (string) ($citation['html_url'] ?? '')) : ?> — <a href="<?php echo esc_url((string) $citation['html_url']); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html__('Open citation file', 'eduardo-research-manager'); ?></a><?php endif; ?></td></tr>
-              <tr><th><?php echo esc_html__('Automatic local apply', 'eduardo-research-manager'); ?></th><td><strong><?php echo esc_html__('DISABLED', 'eduardo-research-manager'); ?></strong></td></tr>
-              <tr><th><?php echo esc_html__('External writes', 'eduardo-research-manager'); ?></th><td><strong><?php echo esc_html__('DISABLED', 'eduardo-research-manager'); ?></strong></td></tr>
+              <tr><th scope="row"><?php echo esc_html__('Selected repository', 'eduardo-research-manager'); ?></th><td><code><?php echo esc_html($selected); ?></code><?php if ('' !== (string) ($remote['html_url'] ?? '')) : ?> — <a href="<?php echo esc_url((string) $remote['html_url']); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html__('Open repository', 'eduardo-research-manager'); ?></a><?php endif; ?></td></tr>
+              <tr><th scope="row"><?php echo esc_html__('Description', 'eduardo-research-manager'); ?></th><td><?php echo esc_html((string) ($remote['description'] ?? '')); ?></td></tr>
+              <tr><th scope="row"><?php echo esc_html__('Default branch', 'eduardo-research-manager'); ?></th><td><code><?php echo esc_html((string) ($remote['default_branch'] ?? '')); ?></code></td></tr>
+              <tr><th scope="row"><?php echo esc_html__('License', 'eduardo-research-manager'); ?></th><td><code><?php echo esc_html((string) ($remote['license_spdx'] ?? '')); ?></code><?php if ('' !== (string) ($remote['license_name'] ?? '')) : ?> — <?php echo esc_html((string) $remote['license_name']); ?><?php endif; ?></td></tr>
+              <tr><th scope="row"><?php echo esc_html__('Topics', 'eduardo-research-manager'); ?></th><td><?php echo esc_html(implode(', ', array_map('strval', is_array($remote['topics'] ?? null) ? $remote['topics'] : array()))); ?></td></tr>
+              <tr><th scope="row"><?php echo esc_html__('Repository state', 'eduardo-research-manager'); ?></th><td><?php echo ! empty($remote['archived']) ? esc_html__('ARCHIVED', 'eduardo-research-manager') : esc_html__('ACTIVE', 'eduardo-research-manager'); ?> · <?php echo ! empty($remote['fork']) ? esc_html__('FORK', 'eduardo-research-manager') : esc_html__('SOURCE / NON-FORK', 'eduardo-research-manager'); ?><?php if ('' !== (string) ($remote['visibility'] ?? '')) : ?> · <code><?php echo esc_html(strtoupper((string) $remote['visibility'])); ?></code><?php endif; ?></td></tr>
+              <tr><th scope="row"><?php echo esc_html__('Activity', 'eduardo-research-manager'); ?></th><td><?php echo esc_html(sprintf('★ %d · forks %d · open issues %d', (int) ($remote['stargazers_count'] ?? 0), (int) ($remote['forks_count'] ?? 0), (int) ($remote['open_issues_count'] ?? 0))); ?></td></tr>
+              <tr><th scope="row"><?php echo esc_html__('Last push', 'eduardo-research-manager'); ?></th><td><code><?php echo esc_html((string) ($remote['pushed_at'] ?? '')); ?></code></td></tr>
+              <tr><th scope="row"><?php echo esc_html__('Latest release', 'eduardo-research-manager'); ?></th><td><?php if ($release) : ?><code><?php echo esc_html((string) ($release['tag_name'] ?? '')); ?></code><?php if ('' !== (string) ($release['published_at'] ?? '')) : ?> — <?php echo esc_html((string) $release['published_at']); ?><?php endif; ?><?php if ('' !== (string) ($release['html_url'] ?? '')) : ?> — <a href="<?php echo esc_url((string) $release['html_url']); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html__('Open release', 'eduardo-research-manager'); ?></a><?php endif; ?><?php else : ?><?php echo esc_html__('No latest release was returned.', 'eduardo-research-manager'); ?><?php endif; ?></td></tr>
+              <tr><th scope="row"><?php echo esc_html__('CITATION.cff', 'eduardo-research-manager'); ?></th><td><strong><?php echo ! empty($citation['present']) ? esc_html__('PRESENT', 'eduardo-research-manager') : esc_html__('NOT FOUND', 'eduardo-research-manager'); ?></strong><?php if (! empty($citation['present']) && '' !== (string) ($citation['html_url'] ?? '')) : ?> — <a href="<?php echo esc_url((string) $citation['html_url']); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html__('Open citation file', 'eduardo-research-manager'); ?></a><?php endif; ?></td></tr>
+              <tr><th scope="row"><?php echo esc_html__('Automatic local apply', 'eduardo-research-manager'); ?></th><td><strong><?php echo esc_html__('DISABLED', 'eduardo-research-manager'); ?></strong></td></tr>
+              <tr><th scope="row"><?php echo esc_html__('External writes', 'eduardo-research-manager'); ?></th><td><strong><?php echo esc_html__('DISABLED', 'eduardo-research-manager'); ?></strong></td></tr>
             </tbody></table>
 
             <h4><?php echo esc_html__('Research Software candidate', 'eduardo-research-manager'); ?></h4>
-            <table class="widefat striped" style="max-width:1100px"><thead><tr><th><?php echo esc_html__('Field', 'eduardo-research-manager'); ?></th><th><?php echo esc_html__('Candidate from selected repository', 'eduardo-research-manager'); ?></th></tr></thead><tbody>
+            <div class="erm-table-scroll" role="region" aria-label="<?php echo esc_attr__('GitHub software reconciliation results', 'eduardo-research-manager'); ?>" tabindex="0"><table class="widefat striped" style="max-width:1100px"><thead><tr><th scope="col"><?php echo esc_html__('Field', 'eduardo-research-manager'); ?></th><th scope="col"><?php echo esc_html__('Candidate from selected repository', 'eduardo-research-manager'); ?></th></tr></thead><tbody>
               <?php foreach (array('title','excerpt','repository_url','version','release_date','license','programming_languages') as $field) : ?>
                 <?php $value = $candidate[$field] ?? ''; ?>
-                <tr><th><code><?php echo esc_html($field); ?></code></th><td><?php echo esc_html(is_array($value) ? implode(', ', array_map('strval', $value)) : (string) $value); ?></td></tr>
+                <tr><th scope="row"><code><?php echo esc_html($field); ?></code></th><td><?php echo esc_html(is_array($value) ? implode(', ', array_map('strval', $value)) : (string) $value); ?></td></tr>
               <?php endforeach; ?>
-            </tbody></table>
+            </tbody></table></div>
 
             <?php if ($local) : ?>
               <h4><?php echo esc_html__('Exact local Research Software reconciliation', 'eduardo-research-manager'); ?></h4>
               <p><?php echo esc_html(sprintf('Matched local Research Software #%d: %s', (int) ($local['post_id'] ?? 0), (string) ($local['title'] ?? ''))); ?></p>
-              <table class="widefat striped" style="max-width:1180px"><thead><tr>
-                <th><?php echo esc_html__('Field', 'eduardo-research-manager'); ?></th>
-                <th><?php echo esc_html__('Local', 'eduardo-research-manager'); ?></th>
-                <th><?php echo esc_html__('Selected repository', 'eduardo-research-manager'); ?></th>
-                <th><?php echo esc_html__('Status', 'eduardo-research-manager'); ?></th>
+              <div class="erm-table-scroll" role="region" aria-label="<?php echo esc_attr__('GitHub software reconciliation results', 'eduardo-research-manager'); ?>" tabindex="0"><table class="widefat striped" style="max-width:1180px"><thead><tr>
+                <th scope="col"><?php echo esc_html__('Field', 'eduardo-research-manager'); ?></th>
+                <th scope="col"><?php echo esc_html__('Local', 'eduardo-research-manager'); ?></th>
+                <th scope="col"><?php echo esc_html__('Selected repository', 'eduardo-research-manager'); ?></th>
+                <th scope="col"><?php echo esc_html__('Status', 'eduardo-research-manager'); ?></th>
               </tr></thead><tbody>
               <?php foreach ($comparison as $field=>$values) : ?>
                 <?php if (! is_array($values)) { continue; } $local_value = $values['local'] ?? ''; $remote_value = $values['remote'] ?? ''; ?>
@@ -114,12 +113,12 @@ final class Eduardo_Research_Manager_GitHub_Admin {
                   <td><strong><?php echo ! empty($values['matches']) ? esc_html__('MATCH', 'eduardo-research-manager') : esc_html__('REVIEW', 'eduardo-research-manager'); ?></strong></td>
                 </tr>
               <?php endforeach; ?>
-              </tbody></table>
+              </tbody></table></div>
             <?php else : ?>
               <div class="notice notice-warning inline" style="margin-top:14px"><p><?php echo esc_html__('No local Research Software record uses this exact normalized GitHub repository. This is only a candidate Preview; nothing will be created automatically.', 'eduardo-research-manager'); ?></p></div>
             <?php endif; ?>
           <?php endif; ?>
-        </div>
+        </section>
         <?php
     }
 

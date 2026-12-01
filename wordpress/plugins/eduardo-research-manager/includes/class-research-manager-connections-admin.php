@@ -45,7 +45,41 @@ final class Eduardo_Research_Manager_Connections_Admin {
         $verified_orcid = Eduardo_Research_Manager::openalex()->normalize_orcid((string) ($orcid['identifier'] ?? ''));
         $notice = $this->pull_notice();
         ?>
-        <div class="wrap">
+        <div class="wrap erm-academic-connections" id="erm-academic-connections">
+          <style>
+            .erm-academic-connections { max-width: 1440px; }
+            .erm-academic-connections *, .erm-academic-connections *::before, .erm-academic-connections *::after { box-sizing: border-box; }
+            .erm-academic-connections .erm-metrics { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr)); gap:12px; margin:18px 0; }
+            .erm-academic-connections .erm-provider-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr)); gap:16px; margin:16px 0 24px; }
+            .erm-academic-connections .erm-provider-card, .erm-academic-connections .erm-provider-section { min-width:0; background:#fff; border:1px solid #c3c4c7; border-radius:6px; padding:20px; }
+            .erm-academic-connections .erm-provider-card { display:flex; flex-direction:column; gap:10px; }
+            .erm-academic-connections .erm-provider-card h3, .erm-academic-connections .erm-provider-section h2 { margin:0; }
+            .erm-academic-connections .erm-provider-card p { margin:0; }
+            .erm-academic-connections .erm-provider-card .erm-card-action { margin-top:auto; padding-top:8px; }
+            .erm-academic-connections .erm-status { display:inline-block; align-self:flex-start; border:1px solid #8c8f94; border-radius:4px; background:#f6f7f7; color:#1d2327; font-weight:600; padding:4px 8px; }
+            .erm-academic-connections .erm-status-connected, .erm-academic-connections .erm-status-linked { color:#005a31; background:#edfaef; border-color:#008a3d; }
+            .erm-academic-connections .erm-status-error, .erm-academic-connections .erm-status-disconnected { color:#713c00; background:#fff4d6; border-color:#996800; }
+            .erm-academic-connections .erm-provider-section { margin:16px 0; scroll-margin-top:55px; }
+            .erm-academic-connections .erm-provider-section .notice { margin-left:0; margin-right:0; }
+            .erm-academic-connections .erm-table-scroll { max-width:100%; overflow-x:auto; margin:12px 0; }
+            .erm-academic-connections table.widefat { width:100%; max-width:none !important; }
+            .erm-academic-connections table.widefat th, .erm-academic-connections table.widefat td { overflow-wrap:anywhere; vertical-align:top; }
+            .erm-academic-connections .erm-table-scroll table { min-width:550px; }
+            .erm-academic-connections code { white-space:normal; overflow-wrap:anywhere; }
+            .erm-academic-connections details { margin:10px 0; }
+            .erm-academic-connections summary { cursor:pointer; padding:8px 0; font-weight:600; }
+            .erm-academic-connections a:focus-visible, .erm-academic-connections button:focus-visible, .erm-academic-connections input:focus-visible, .erm-academic-connections summary:focus-visible, .erm-academic-connections .erm-table-scroll:focus-visible { outline:3px solid #2271b1; outline-offset:3px; }
+            .erm-academic-connections .button { min-height:36px; white-space:normal; line-height:1.5; padding-top:6px; padding-bottom:6px; }
+            .erm-academic-connections .erm-repository-row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; max-width:900px; }
+            .erm-academic-connections .erm-repository-row input { flex:1 1 260px; min-width:0; max-width:100%; }
+            .erm-academic-connections .erm-provider-grid a, .erm-academic-connections .erm-provider-card { overflow-wrap:anywhere; }
+            @media (max-width:782px) {
+              .erm-academic-connections .erm-provider-card, .erm-academic-connections .erm-provider-section { padding:14px; }
+              .erm-academic-connections .erm-metrics, .erm-academic-connections .erm-provider-grid { grid-template-columns:1fr; }
+              .erm-academic-connections .erm-provider-section { scroll-margin-top:70px; }
+              .erm-academic-connections .erm-provider-card .button { display:block; text-align:center; }
+            }
+          </style>
           <h1><?php echo esc_html__('Academic Connections', 'eduardo-research-manager'); ?></h1>
           <p><?php echo esc_html__('Read-only connection readiness for research identity, discovery and scholarly metadata providers. External writes remain disabled.', 'eduardo-research-manager'); ?></p>
 
@@ -55,7 +89,7 @@ final class Eduardo_Research_Manager_Connections_Admin {
 
           <div class="notice notice-info inline"><p><strong><?php echo esc_html__('Read before write.', 'eduardo-research-manager'); ?></strong> <?php echo esc_html__('Connections can authenticate identity and read scholarly metadata, but they cannot publish or mutate any external academic profile.', 'eduardo-research-manager'); ?></p></div>
 
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;max-width:1000px;margin:18px 0">
+          <div class="erm-metrics">
             <?php foreach (array('connected'=>'Connected','linked'=>'Verified links','available'=>'Public APIs','configured'=>'Configured','disconnected'=>'Needs setup','error'=>'Errors') as $key=>$label) : ?>
               <div class="card" style="margin:0;max-width:none;padding:14px">
                 <strong><?php echo esc_html($label); ?></strong>
@@ -64,49 +98,57 @@ final class Eduardo_Research_Manager_Connections_Admin {
             <?php endforeach; ?>
           </div>
 
-          <table class="widefat striped" style="max-width:1180px">
-            <thead><tr>
-              <th><?php echo esc_html__('Provider', 'eduardo-research-manager'); ?></th>
-              <th><?php echo esc_html__('Status', 'eduardo-research-manager'); ?></th>
-              <th><?php echo esc_html__('Mode', 'eduardo-research-manager'); ?></th>
-              <th><?php echo esc_html__('Verified identifier', 'eduardo-research-manager'); ?></th>
-              <th><?php echo esc_html__('Capabilities', 'eduardo-research-manager'); ?></th>
-              <th><?php echo esc_html__('Next action', 'eduardo-research-manager'); ?></th>
-            </tr></thead>
-            <tbody>
-            <?php foreach ($providers as $provider) : ?>
-              <?php
-              $status = (string) ($provider['status'] ?? 'disconnected');
-              $configuration = is_array($provider['configuration'] ?? null) ? $provider['configuration'] : array();
-              $identifier = (string) ($provider['identifier'] ?? '');
-              $identifier_url = (string) ($provider['identifier_url'] ?? '');
-              ?>
-              <tr>
-                <td><strong><?php echo esc_html((string) ($provider['label'] ?? $provider['provider'] ?? '')); ?></strong><br><code><?php echo esc_html((string) ($provider['provider'] ?? '')); ?></code></td>
-                <td><strong><?php echo esc_html(strtoupper($status)); ?></strong><?php if (! empty($provider['last_error'])) : ?><br><span><?php echo esc_html((string) $provider['last_error']); ?></span><?php endif; ?></td>
-                <td><code><?php echo esc_html((string) ($provider['mode'] ?? '')); ?></code></td>
-                <td>
-                  <?php if ('' !== $identifier_url) : ?><a href="<?php echo esc_url($identifier_url); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html('' !== $identifier ? $identifier : $identifier_url); ?></a>
-                  <?php elseif ('' !== $identifier) : ?><code><?php echo esc_html($identifier); ?></code>
-                  <?php else : ?>—<?php endif; ?>
-                </td>
-                <td><?php echo esc_html(implode(', ', array_map('strval', (array) ($provider['capabilities'] ?? array())))); ?></td>
-                <td><?php echo esc_html($this->next_action($provider)); ?>
-                  <?php if (! empty($configuration['missing'])) : ?><br><small><?php echo esc_html(sprintf('Secure configuration: %s', implode(', ', array_map('strval', (array) $configuration['missing'])))); ?></small><?php endif; ?>
-                </td>
-              </tr>
+          <h2><?php echo esc_html__('Research providers', 'eduardo-research-manager'); ?></h2>
+          <p><?php echo esc_html__('Start with ORCID. A verified identifier is not the same as an authenticated connection.', 'eduardo-research-manager'); ?></p>
+          <p><a class="button button-primary" href="<?php echo esc_url(add_query_arg(array('page'=>'eduardo-research-evidence','erm_evidence_group'=>'identifiers'), admin_url('tools.php'))); ?>"><?php echo esc_html__('Manage verified academic identifiers', 'eduardo-research-manager'); ?></a></p>
+          <div class="erm-provider-grid">
+            <?php
+            $targets = array(
+                'orcid'=>array('#erm-orcid', __('View ORCID setup', 'eduardo-research-manager')),
+                'openalex'=>array('#erm-openalex', __('View OpenAlex setup', 'eduardo-research-manager')),
+                'zenodo'=>array('#eduardo-research-zenodo-connections', __('View Zenodo setup', 'eduardo-research-manager')),
+                'github'=>array('#eduardo-research-github-connections', __('Select GitHub repository', 'eduardo-research-manager')),
+                'google_scholar'=>array(add_query_arg(array('page'=>'eduardo-research-evidence','erm_evidence_group'=>'identifiers'), admin_url('tools.php')), __('Manage Google Scholar identifier', 'eduardo-research-manager')),
+                'crossref'=>array(add_query_arg('page','eduardo-research-crossref',admin_url('admin.php')), __('Open Crossref reconciliation', 'eduardo-research-manager')),
+            );
+            foreach ($providers as $provider) :
+                $status = (string) ($provider['status'] ?? 'disconnected');
+                $key = (string) ($provider['provider'] ?? '');
+                $configuration = is_array($provider['configuration'] ?? null) ? $provider['configuration'] : array();
+                $identifier = (string) ($provider['identifier'] ?? '');
+                $identifier_url = (string) ($provider['identifier_url'] ?? '');
+                $status_labels = array('connected'=>__('CONNECTED — authenticated', 'eduardo-research-manager'),'linked'=>__('LINKED — verified identifier', 'eduardo-research-manager'),'available'=>__('AVAILABLE — public API', 'eduardo-research-manager'),'configured'=>__('CONFIGURED — ready to authenticate', 'eduardo-research-manager'),'disconnected'=>__('DISCONNECTED — setup needed', 'eduardo-research-manager'),'error'=>__('ERROR — review needed', 'eduardo-research-manager'));
+            ?>
+              <article class="erm-provider-card">
+                <h3><?php echo esc_html((string) ($provider['label'] ?? $key)); ?></h3>
+                <span class="erm-status erm-status-<?php echo esc_attr(sanitize_html_class($status)); ?>"><?php echo esc_html($status_labels[$status] ?? strtoupper($status)); ?></span>
+                <?php if ('' !== $identifier_url) : ?><p><a href="<?php echo esc_url($identifier_url); ?>"><?php echo esc_html('' !== $identifier ? $identifier : $identifier_url); ?></a></p>
+                <?php elseif ('' !== $identifier) : ?><p><code><?php echo esc_html($identifier); ?></code></p><?php endif; ?>
+                <p><?php echo esc_html($this->next_action($provider)); ?></p>
+                <?php if (! empty($provider['last_error'])) : ?><p><?php echo esc_html((string) $provider['last_error']); ?></p><?php endif; ?>
+                <details>
+                  <summary><?php echo esc_html__('Technical details', 'eduardo-research-manager'); ?></summary>
+                  <p><?php echo esc_html__('Mode:', 'eduardo-research-manager'); ?> <code><?php echo esc_html((string) ($provider['mode'] ?? '')); ?></code></p>
+                  <p><?php echo esc_html__('Capabilities:', 'eduardo-research-manager'); ?> <?php echo esc_html(implode(', ', array_map('strval', (array) ($provider['capabilities'] ?? array())))); ?></p>
+                  <?php if (! empty($configuration['missing'])) : ?><p><?php echo esc_html(sprintf('Secure configuration: %s', implode(', ', array_map('strval', (array) $configuration['missing'])))); ?></p><?php endif; ?>
+                </details>
+                <?php if (isset($targets[$key])) : ?><p class="erm-card-action"><a class="button" href="<?php echo esc_url($targets[$key][0]); ?>"><?php echo esc_html($targets[$key][1]); ?></a></p><?php endif; ?>
+              </article>
             <?php endforeach; ?>
-            </tbody>
-          </table>
+          </div>
 
-          <h2><?php echo esc_html__('ORCID authenticated connection', 'eduardo-research-manager'); ?></h2>
+          <section class="erm-provider-section" id="erm-orcid" aria-labelledby="erm-orcid-heading">
+          <h2 id="erm-orcid-heading"><?php echo esc_html__('ORCID authenticated connection', 'eduardo-research-manager'); ?></h2>
           <p><?php echo esc_html__('ORCID authentication verifies the researcher iD and enables controlled profile/works reads. No ORCID record is written by Research Manager.', 'eduardo-research-manager'); ?></p>
+          <?php if ('sandbox' === (string) ($orcid_config['environment'] ?? 'sandbox')) : ?>
+            <div class="notice notice-warning inline"><p><?php echo esc_html__('Test environment (Sandbox). A production ORCID account requires production OAuth configuration. You may manage a verified public identifier separately.', 'eduardo-research-manager'); ?></p></div>
+          <?php endif; ?>
           <table class="widefat striped" style="max-width:1000px"><tbody>
-            <tr><th><?php echo esc_html__('Environment', 'eduardo-research-manager'); ?></th><td><code><?php echo esc_html(strtoupper((string) ($orcid_config['environment'] ?? 'sandbox'))); ?></code></td></tr>
-            <tr><th><?php echo esc_html__('OAuth configuration', 'eduardo-research-manager'); ?></th><td><?php echo esc_html(! empty($orcid_config['configured']) ? 'READY' : 'INCOMPLETE'); ?></td></tr>
-            <tr><th><?php echo esc_html__('Connection status', 'eduardo-research-manager'); ?></th><td><strong><?php echo esc_html(strtoupper((string) ($orcid['status'] ?? 'disconnected'))); ?></strong></td></tr>
-            <tr><th><?php echo esc_html__('Authenticated / linked iD', 'eduardo-research-manager'); ?></th><td><?php echo '' !== (string) ($orcid['identifier'] ?? '') ? '<code>' . esc_html((string) $orcid['identifier']) . '</code>' : '—'; ?></td></tr>
-            <tr><th><?php echo esc_html__('External writes', 'eduardo-research-manager'); ?></th><td><strong><?php echo esc_html__('DISABLED', 'eduardo-research-manager'); ?></strong></td></tr>
+            <tr><th scope="row"><?php echo esc_html__('Environment', 'eduardo-research-manager'); ?></th><td><code><?php echo esc_html(strtoupper((string) ($orcid_config['environment'] ?? 'sandbox'))); ?></code></td></tr>
+            <tr><th scope="row"><?php echo esc_html__('OAuth configuration', 'eduardo-research-manager'); ?></th><td><?php echo esc_html(! empty($orcid_config['configured']) ? 'READY' : 'INCOMPLETE'); ?></td></tr>
+            <tr><th scope="row"><?php echo esc_html__('Connection status', 'eduardo-research-manager'); ?></th><td><strong><?php echo esc_html(strtoupper((string) ($orcid['status'] ?? 'disconnected'))); ?></strong></td></tr>
+            <tr><th scope="row"><?php echo esc_html__('Authenticated / linked iD', 'eduardo-research-manager'); ?></th><td><?php echo '' !== (string) ($orcid['identifier'] ?? '') ? '<code>' . esc_html((string) $orcid['identifier']) . '</code>' : '—'; ?></td></tr>
+            <tr><th scope="row"><?php echo esc_html__('External writes', 'eduardo-research-manager'); ?></th><td><strong><?php echo esc_html__('DISABLED', 'eduardo-research-manager'); ?></strong></td></tr>
           </tbody></table>
 
           <?php if (empty($orcid_config['configured'])) : ?>
@@ -139,11 +181,11 @@ final class Eduardo_Research_Manager_Connections_Admin {
             <h3><?php echo esc_html__('ORCID reconciliation preview', 'eduardo-research-manager'); ?></h3>
             <div class="notice notice-info inline"><p><strong><?php echo esc_html__('Preview only.', 'eduardo-research-manager'); ?></strong> <?php echo esc_html__('No local Academic Evidence and no external ORCID data has been changed.', 'eduardo-research-manager'); ?></p></div>
             <table class="widefat striped" style="max-width:1000px;margin-top:10px"><tbody>
-              <tr><th><?php echo esc_html__('Authenticated iD', 'eduardo-research-manager'); ?></th><td><code><?php echo esc_html((string) ($orcid_preview['identifier'] ?? '')); ?></code></td></tr>
-              <tr><th><?php echo esc_html__('Remote display name', 'eduardo-research-manager'); ?></th><td><?php echo esc_html((string) ($remote_profile['display_name'] ?? '')); ?></td></tr>
-              <tr><th><?php echo esc_html__('Remote works', 'eduardo-research-manager'); ?></th><td><?php echo esc_html((string) ((int) ($orcid_preview['remote_work_count'] ?? 0))); ?></td></tr>
-              <tr><th><?php echo esc_html__('Identifier match', 'eduardo-research-manager'); ?></th><td><?php echo ! empty($orcid_preview['identifier_matches']) ? esc_html__('YES', 'eduardo-research-manager') : esc_html__('NO — review required', 'eduardo-research-manager'); ?></td></tr>
-              <tr><th><?php echo esc_html__('Automatic local apply', 'eduardo-research-manager'); ?></th><td><strong><?php echo esc_html__('DISABLED', 'eduardo-research-manager'); ?></strong></td></tr>
+              <tr><th scope="row"><?php echo esc_html__('Authenticated iD', 'eduardo-research-manager'); ?></th><td><code><?php echo esc_html((string) ($orcid_preview['identifier'] ?? '')); ?></code></td></tr>
+              <tr><th scope="row"><?php echo esc_html__('Remote display name', 'eduardo-research-manager'); ?></th><td><?php echo esc_html((string) ($remote_profile['display_name'] ?? '')); ?></td></tr>
+              <tr><th scope="row"><?php echo esc_html__('Remote works', 'eduardo-research-manager'); ?></th><td><?php echo esc_html((string) ((int) ($orcid_preview['remote_work_count'] ?? 0))); ?></td></tr>
+              <tr><th scope="row"><?php echo esc_html__('Identifier match', 'eduardo-research-manager'); ?></th><td><?php echo ! empty($orcid_preview['identifier_matches']) ? esc_html__('YES', 'eduardo-research-manager') : esc_html__('NO — review required', 'eduardo-research-manager'); ?></td></tr>
+              <tr><th scope="row"><?php echo esc_html__('Automatic local apply', 'eduardo-research-manager'); ?></th><td><strong><?php echo esc_html__('DISABLED', 'eduardo-research-manager'); ?></strong></td></tr>
             </tbody></table>
             <?php if (! empty($orcid_preview['remote_works']) && is_array($orcid_preview['remote_works'])) : ?>
               <h4><?php echo esc_html__('Remote work sample', 'eduardo-research-manager'); ?></h4>
@@ -156,14 +198,16 @@ final class Eduardo_Research_Manager_Connections_Admin {
             <?php endif; ?>
           <?php endif; ?>
 
-          <h2><?php echo esc_html__('OpenAlex identity and works', 'eduardo-research-manager'); ?></h2>
+          </section>
+          <section class="erm-provider-section" id="erm-openalex" aria-labelledby="erm-openalex-heading">
+          <h2 id="erm-openalex-heading"><?php echo esc_html__('OpenAlex identity and works', 'eduardo-research-manager'); ?></h2>
           <p><?php echo esc_html__('OpenAlex identity resolution is allowed only from the exact verified/authenticated ORCID iD. Research Manager never searches for or claims an author by name.', 'eduardo-research-manager'); ?></p>
           <table class="widefat striped" style="max-width:1000px"><tbody>
-            <tr><th><?php echo esc_html__('Identity basis', 'eduardo-research-manager'); ?></th><td><code><?php echo esc_html__('EXACT VERIFIED ORCID', 'eduardo-research-manager'); ?></code></td></tr>
-            <tr><th><?php echo esc_html__('Verified ORCID available', 'eduardo-research-manager'); ?></th><td><strong><?php echo '' !== $verified_orcid ? esc_html__('YES', 'eduardo-research-manager') : esc_html__('NO', 'eduardo-research-manager'); ?></strong><?php if ('' !== $verified_orcid) : ?> — <code><?php echo esc_html($verified_orcid); ?></code><?php endif; ?></td></tr>
-            <tr><th><?php echo esc_html__('Name matching', 'eduardo-research-manager'); ?></th><td><strong><?php echo esc_html__('DISABLED', 'eduardo-research-manager'); ?></strong></td></tr>
-            <tr><th><?php echo esc_html__('Automatic local apply', 'eduardo-research-manager'); ?></th><td><strong><?php echo esc_html__('DISABLED', 'eduardo-research-manager'); ?></strong></td></tr>
-            <tr><th><?php echo esc_html__('External writes', 'eduardo-research-manager'); ?></th><td><strong><?php echo esc_html__('DISABLED', 'eduardo-research-manager'); ?></strong></td></tr>
+            <tr><th scope="row"><?php echo esc_html__('Identity basis', 'eduardo-research-manager'); ?></th><td><code><?php echo esc_html__('EXACT VERIFIED ORCID', 'eduardo-research-manager'); ?></code></td></tr>
+            <tr><th scope="row"><?php echo esc_html__('Verified ORCID available', 'eduardo-research-manager'); ?></th><td><strong><?php echo '' !== $verified_orcid ? esc_html__('YES', 'eduardo-research-manager') : esc_html__('NO', 'eduardo-research-manager'); ?></strong><?php if ('' !== $verified_orcid) : ?> — <code><?php echo esc_html($verified_orcid); ?></code><?php endif; ?></td></tr>
+            <tr><th scope="row"><?php echo esc_html__('Name matching', 'eduardo-research-manager'); ?></th><td><strong><?php echo esc_html__('DISABLED', 'eduardo-research-manager'); ?></strong></td></tr>
+            <tr><th scope="row"><?php echo esc_html__('Automatic local apply', 'eduardo-research-manager'); ?></th><td><strong><?php echo esc_html__('DISABLED', 'eduardo-research-manager'); ?></strong></td></tr>
+            <tr><th scope="row"><?php echo esc_html__('External writes', 'eduardo-research-manager'); ?></th><td><strong><?php echo esc_html__('DISABLED', 'eduardo-research-manager'); ?></strong></td></tr>
           </tbody></table>
 
           <?php if ('' === $verified_orcid) : ?>
@@ -199,13 +243,13 @@ final class Eduardo_Research_Manager_Connections_Admin {
             </div>
 
             <table class="widefat striped" style="max-width:1000px"><tbody>
-              <tr><th><?php echo esc_html__('Identity basis', 'eduardo-research-manager'); ?></th><td><code><?php echo esc_html((string) ($openalex_preview['identity_basis'] ?? '')); ?></code></td></tr>
-              <tr><th><?php echo esc_html__('ORCID', 'eduardo-research-manager'); ?></th><td><code><?php echo esc_html((string) ($openalex_preview['orcid'] ?? '')); ?></code></td></tr>
-              <tr><th><?php echo esc_html__('OpenAlex author', 'eduardo-research-manager'); ?></th><td><?php if ('' !== (string) ($openalex_author['openalex_url'] ?? '')) : ?><a href="<?php echo esc_url((string) $openalex_author['openalex_url']); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html((string) ($openalex_author['display_name'] ?? $openalex_author['openalex_id'] ?? '')); ?></a><?php else : ?><?php echo esc_html((string) ($openalex_author['display_name'] ?? '')); ?><?php endif; ?></td></tr>
-              <tr><th><?php echo esc_html__('OpenAlex ID', 'eduardo-research-manager'); ?></th><td><code><?php echo esc_html((string) ($openalex_author['openalex_id'] ?? '')); ?></code></td></tr>
-              <tr><th><?php echo esc_html__('Remote works read', 'eduardo-research-manager'); ?></th><td><?php echo esc_html((string) ((int) ($openalex_preview['remote_work_count'] ?? 0))); ?></td></tr>
-              <tr><th><?php echo esc_html__('Remote works without local exact DOI', 'eduardo-research-manager'); ?></th><td><?php echo esc_html((string) count($remote_only)); ?></td></tr>
-              <tr><th><?php echo esc_html__('Automatic local apply', 'eduardo-research-manager'); ?></th><td><strong><?php echo esc_html__('DISABLED', 'eduardo-research-manager'); ?></strong></td></tr>
+              <tr><th scope="row"><?php echo esc_html__('Identity basis', 'eduardo-research-manager'); ?></th><td><code><?php echo esc_html((string) ($openalex_preview['identity_basis'] ?? '')); ?></code></td></tr>
+              <tr><th scope="row"><?php echo esc_html__('ORCID', 'eduardo-research-manager'); ?></th><td><code><?php echo esc_html((string) ($openalex_preview['orcid'] ?? '')); ?></code></td></tr>
+              <tr><th scope="row"><?php echo esc_html__('OpenAlex author', 'eduardo-research-manager'); ?></th><td><?php if ('' !== (string) ($openalex_author['openalex_url'] ?? '')) : ?><a href="<?php echo esc_url((string) $openalex_author['openalex_url']); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html((string) ($openalex_author['display_name'] ?? $openalex_author['openalex_id'] ?? '')); ?></a><?php else : ?><?php echo esc_html((string) ($openalex_author['display_name'] ?? '')); ?><?php endif; ?></td></tr>
+              <tr><th scope="row"><?php echo esc_html__('OpenAlex ID', 'eduardo-research-manager'); ?></th><td><code><?php echo esc_html((string) ($openalex_author['openalex_id'] ?? '')); ?></code></td></tr>
+              <tr><th scope="row"><?php echo esc_html__('Remote works read', 'eduardo-research-manager'); ?></th><td><?php echo esc_html((string) ((int) ($openalex_preview['remote_work_count'] ?? 0))); ?></td></tr>
+              <tr><th scope="row"><?php echo esc_html__('Remote works without local exact DOI', 'eduardo-research-manager'); ?></th><td><?php echo esc_html((string) count($remote_only)); ?></td></tr>
+              <tr><th scope="row"><?php echo esc_html__('Automatic local apply', 'eduardo-research-manager'); ?></th><td><strong><?php echo esc_html__('DISABLED', 'eduardo-research-manager'); ?></strong></td></tr>
             </tbody></table>
 
             <?php if ($institutions) : ?>
@@ -220,12 +264,12 @@ final class Eduardo_Research_Manager_Connections_Admin {
 
             <?php if ($doi_matches) : ?>
               <h4><?php echo esc_html__('Exact DOI matches with local Research Outputs', 'eduardo-research-manager'); ?></h4>
-              <table class="widefat striped" style="max-width:1100px"><thead><tr><th><?php echo esc_html__('DOI', 'eduardo-research-manager'); ?></th><th><?php echo esc_html__('Local title', 'eduardo-research-manager'); ?></th><th><?php echo esc_html__('OpenAlex title', 'eduardo-research-manager'); ?></th><th><?php echo esc_html__('Title match', 'eduardo-research-manager'); ?></th></tr></thead><tbody>
+              <div class="erm-table-scroll" role="region" aria-label="<?php echo esc_attr__('DOI reconciliation results', 'eduardo-research-manager'); ?>" tabindex="0"><table class="widefat striped" style="max-width:1100px"><thead><tr><th scope="col"><?php echo esc_html__('DOI', 'eduardo-research-manager'); ?></th><th scope="col"><?php echo esc_html__('Local title', 'eduardo-research-manager'); ?></th><th scope="col"><?php echo esc_html__('OpenAlex title', 'eduardo-research-manager'); ?></th><th scope="col"><?php echo esc_html__('Title match', 'eduardo-research-manager'); ?></th></tr></thead><tbody>
                 <?php foreach (array_slice($doi_matches, 0, 25) as $match) : ?>
                   <?php if (! is_array($match)) { continue; } $local = is_array($match['local'] ?? null) ? $match['local'] : array(); $remote = is_array($match['remote'] ?? null) ? $match['remote'] : array(); ?>
                   <tr><td><code><?php echo esc_html((string) ($match['doi'] ?? '')); ?></code></td><td><?php echo esc_html((string) ($local['title'] ?? '')); ?></td><td><?php echo esc_html((string) ($remote['title'] ?? '')); ?></td><td><strong><?php echo ! empty($match['title_matches']) ? esc_html__('YES', 'eduardo-research-manager') : esc_html__('REVIEW', 'eduardo-research-manager'); ?></strong></td></tr>
                 <?php endforeach; ?>
-              </tbody></table>
+              </tbody></table></div>
             <?php endif; ?>
 
             <?php if ($remote_only) : ?>
@@ -239,7 +283,10 @@ final class Eduardo_Research_Manager_Connections_Admin {
             <?php endif; ?>
           <?php endif; ?>
 
-          <h2><?php echo esc_html__('Connection policy', 'eduardo-research-manager'); ?></h2>
+          </section>
+          <?php do_action('eduardo_research_academic_connections_sections'); ?>
+          <details class="erm-provider-section">
+          <summary><?php echo esc_html__('Connection policy', 'eduardo-research-manager'); ?></summary>
           <ul style="list-style:disc;padding-left:22px;max-width:950px">
             <li><?php echo esc_html__('Verified identifiers take precedence over name matching. A matching researcher name never creates a claimed connection.', 'eduardo-research-manager'); ?></li>
             <li><?php echo esc_html__('Credentials and OAuth token material remain in secure server-side storage and are never rendered by this screen.', 'eduardo-research-manager'); ?></li>
@@ -247,7 +294,7 @@ final class Eduardo_Research_Manager_Connections_Admin {
             <li><?php echo esc_html__('Google Scholar remains manual-link/import-only; no Scholar scraping dependency is introduced.', 'eduardo-research-manager'); ?></li>
           </ul>
 
-          <p><a class="button" href="<?php echo esc_url(add_query_arg('page', 'eduardo-research-evidence', admin_url('admin.php'))); ?>"><?php echo esc_html__('Manage verified academic identifiers', 'eduardo-research-manager'); ?></a></p>
+          </details>
         </div>
         <?php
     }
@@ -340,7 +387,10 @@ final class Eduardo_Research_Manager_Connections_Admin {
         $state = (string) ($provider['status'] ?? 'disconnected');
         $mode = (string) ($provider['mode'] ?? '');
         $provider_key = (string) ($provider['provider'] ?? '');
-        if ('openalex' === $provider_key && 'available' === $state) { return 'Resolve the author only from a verified ORCID iD, then run a DOI reconciliation Preview.'; }
+        if ('openalex' === $provider_key && 'available' === $state) { return __('Resolve the author only from a verified ORCID iD, then run a DOI reconciliation Preview.', 'eduardo-research-manager'); }
+        if ('github' === $provider_key && 'error' !== $state) { return __('Select one public research software repository to preview its metadata. A verified profile link is optional for this read.', 'eduardo-research-manager'); }
+        if ('orcid' === $provider_key && 'disconnected' === $state) { return __('Add a verified public ORCID identifier or configure secure OAuth for authentication.', 'eduardo-research-manager'); }
+        if ('crossref' === $provider_key && 'available' === $state) { return __('Select a local research output and reconcile its exact DOI.', 'eduardo-research-manager'); }
         if ('connected' === $state) { return 'Connection is established; run a controlled read/reconciliation preview.'; }
         if ('linked' === $state) { return 'Verified identifier is linked; authenticate when secure OAuth configuration is ready.'; }
         if ('configured' === $state) { return 'Secure credentials are ready; authenticate the provider connection.'; }

@@ -10,7 +10,7 @@ final class Eduardo_Research_Manager_Zenodo_Admin {
 
     public function register(): void {
         add_action('admin_post_eduardo_research_zenodo_preview', array($this, 'handle_preview'));
-        add_action('admin_footer-tools_page_eduardo-research-connections', array($this, 'render'));
+        add_action('eduardo_research_academic_connections_sections', array($this, 'render'));
     }
 
     public function render(): void {
@@ -29,9 +29,8 @@ final class Eduardo_Research_Manager_Zenodo_Admin {
         }
         $notice = $this->pull_notice();
         ?>
-        <div class="wrap" id="eduardo-research-zenodo-connections" style="margin-top:28px">
-          <hr style="margin:24px 0">
-          <h2><?php echo esc_html__('Zenodo published records', 'eduardo-research-manager'); ?></h2>
+        <section class="erm-provider-section" id="eduardo-research-zenodo-connections" aria-labelledby="erm-zenodo-heading">
+          <h2 id="erm-zenodo-heading"><?php echo esc_html__('Zenodo published records', 'eduardo-research-manager'); ?></h2>
           <p><?php echo esc_html__('Zenodo discovery is bounded to published records whose creator metadata contains the exact verified ORCID iD. Matching names are never treated as identity evidence.', 'eduardo-research-manager'); ?></p>
 
           <?php if ($notice) : ?>
@@ -39,13 +38,13 @@ final class Eduardo_Research_Manager_Zenodo_Admin {
           <?php endif; ?>
 
           <table class="widefat striped" style="max-width:1000px"><tbody>
-            <tr><th><?php echo esc_html__('Environment', 'eduardo-research-manager'); ?></th><td><code><?php echo esc_html(strtoupper((string) ($configuration['environment'] ?? 'production'))); ?></code></td></tr>
-            <tr><th><?php echo esc_html__('Secure token configuration', 'eduardo-research-manager'); ?></th><td><strong><?php echo ! empty($configuration['configured']) ? esc_html__('READY', 'eduardo-research-manager') : esc_html__('INCOMPLETE', 'eduardo-research-manager'); ?></strong></td></tr>
-            <tr><th><?php echo esc_html__('Identity basis', 'eduardo-research-manager'); ?></th><td><code><?php echo esc_html__('EXACT VERIFIED ORCID IN CREATOR METADATA', 'eduardo-research-manager'); ?></code></td></tr>
-            <tr><th><?php echo esc_html__('Verified ORCID available', 'eduardo-research-manager'); ?></th><td><strong><?php echo '' !== $verified_orcid ? esc_html__('YES', 'eduardo-research-manager') : esc_html__('NO', 'eduardo-research-manager'); ?></strong><?php if ('' !== $verified_orcid) : ?> — <code><?php echo esc_html($verified_orcid); ?></code><?php endif; ?></td></tr>
-            <tr><th><?php echo esc_html__('Name matching', 'eduardo-research-manager'); ?></th><td><strong><?php echo esc_html__('DISABLED', 'eduardo-research-manager'); ?></strong></td></tr>
-            <tr><th><?php echo esc_html__('Deposit write / publish', 'eduardo-research-manager'); ?></th><td><strong><?php echo esc_html__('DISABLED', 'eduardo-research-manager'); ?></strong></td></tr>
-            <tr><th><?php echo esc_html__('Automatic local apply', 'eduardo-research-manager'); ?></th><td><strong><?php echo esc_html__('DISABLED', 'eduardo-research-manager'); ?></strong></td></tr>
+            <tr><th scope="row"><?php echo esc_html__('Environment', 'eduardo-research-manager'); ?></th><td><code><?php echo esc_html(strtoupper((string) ($configuration['environment'] ?? 'production'))); ?></code></td></tr>
+            <tr><th scope="row"><?php echo esc_html__('Secure token configuration', 'eduardo-research-manager'); ?></th><td><strong><?php echo ! empty($configuration['configured']) ? esc_html__('READY', 'eduardo-research-manager') : esc_html__('INCOMPLETE', 'eduardo-research-manager'); ?></strong></td></tr>
+            <tr><th scope="row"><?php echo esc_html__('Identity basis', 'eduardo-research-manager'); ?></th><td><code><?php echo esc_html__('EXACT VERIFIED ORCID IN CREATOR METADATA', 'eduardo-research-manager'); ?></code></td></tr>
+            <tr><th scope="row"><?php echo esc_html__('Verified ORCID available', 'eduardo-research-manager'); ?></th><td><strong><?php echo '' !== $verified_orcid ? esc_html__('YES', 'eduardo-research-manager') : esc_html__('NO', 'eduardo-research-manager'); ?></strong><?php if ('' !== $verified_orcid) : ?> — <code><?php echo esc_html($verified_orcid); ?></code><?php endif; ?></td></tr>
+            <tr><th scope="row"><?php echo esc_html__('Name matching', 'eduardo-research-manager'); ?></th><td><strong><?php echo esc_html__('DISABLED', 'eduardo-research-manager'); ?></strong></td></tr>
+            <tr><th scope="row"><?php echo esc_html__('Deposit write / publish', 'eduardo-research-manager'); ?></th><td><strong><?php echo esc_html__('DISABLED', 'eduardo-research-manager'); ?></strong></td></tr>
+            <tr><th scope="row"><?php echo esc_html__('Automatic local apply', 'eduardo-research-manager'); ?></th><td><strong><?php echo esc_html__('DISABLED', 'eduardo-research-manager'); ?></strong></td></tr>
           </tbody></table>
 
           <?php if (empty($configuration['configured'])) : ?>
@@ -80,22 +79,22 @@ final class Eduardo_Research_Manager_Zenodo_Admin {
             </div>
 
             <table class="widefat striped" style="max-width:1000px"><tbody>
-              <tr><th><?php echo esc_html__('Identity basis', 'eduardo-research-manager'); ?></th><td><code><?php echo esc_html((string) ($preview['identity_basis'] ?? '')); ?></code></td></tr>
-              <tr><th><?php echo esc_html__('ORCID', 'eduardo-research-manager'); ?></th><td><code><?php echo esc_html((string) ($preview['orcid'] ?? '')); ?></code></td></tr>
-              <tr><th><?php echo esc_html__('Search truncated', 'eduardo-research-manager'); ?></th><td><strong><?php echo ! empty($preview['truncated']) ? esc_html__('YES — review bounded result set', 'eduardo-research-manager') : esc_html__('NO', 'eduardo-research-manager'); ?></strong></td></tr>
-              <tr><th><?php echo esc_html__('Automatic local apply', 'eduardo-research-manager'); ?></th><td><strong><?php echo esc_html__('DISABLED', 'eduardo-research-manager'); ?></strong></td></tr>
-              <tr><th><?php echo esc_html__('External writes / publishing', 'eduardo-research-manager'); ?></th><td><strong><?php echo esc_html__('DISABLED', 'eduardo-research-manager'); ?></strong></td></tr>
+              <tr><th scope="row"><?php echo esc_html__('Identity basis', 'eduardo-research-manager'); ?></th><td><code><?php echo esc_html((string) ($preview['identity_basis'] ?? '')); ?></code></td></tr>
+              <tr><th scope="row"><?php echo esc_html__('ORCID', 'eduardo-research-manager'); ?></th><td><code><?php echo esc_html((string) ($preview['orcid'] ?? '')); ?></code></td></tr>
+              <tr><th scope="row"><?php echo esc_html__('Search truncated', 'eduardo-research-manager'); ?></th><td><strong><?php echo ! empty($preview['truncated']) ? esc_html__('YES — review bounded result set', 'eduardo-research-manager') : esc_html__('NO', 'eduardo-research-manager'); ?></strong></td></tr>
+              <tr><th scope="row"><?php echo esc_html__('Automatic local apply', 'eduardo-research-manager'); ?></th><td><strong><?php echo esc_html__('DISABLED', 'eduardo-research-manager'); ?></strong></td></tr>
+              <tr><th scope="row"><?php echo esc_html__('External writes / publishing', 'eduardo-research-manager'); ?></th><td><strong><?php echo esc_html__('DISABLED', 'eduardo-research-manager'); ?></strong></td></tr>
             </tbody></table>
 
             <?php if ($matches) : ?>
               <h4><?php echo esc_html__('Exact DOI / concept DOI matches', 'eduardo-research-manager'); ?></h4>
-              <table class="widefat striped" style="max-width:1180px"><thead><tr>
-                <th><?php echo esc_html__('Local type', 'eduardo-research-manager'); ?></th>
-                <th><?php echo esc_html__('Match', 'eduardo-research-manager'); ?></th>
-                <th><?php echo esc_html__('DOI', 'eduardo-research-manager'); ?></th>
-                <th><?php echo esc_html__('Local title', 'eduardo-research-manager'); ?></th>
-                <th><?php echo esc_html__('Zenodo title', 'eduardo-research-manager'); ?></th>
-                <th><?php echo esc_html__('Title match', 'eduardo-research-manager'); ?></th>
+              <div class="erm-table-scroll" role="region" aria-label="<?php echo esc_attr__('Zenodo DOI reconciliation results', 'eduardo-research-manager'); ?>" tabindex="0"><table class="widefat striped" style="max-width:1180px"><thead><tr>
+                <th scope="col"><?php echo esc_html__('Local type', 'eduardo-research-manager'); ?></th>
+                <th scope="col"><?php echo esc_html__('Match', 'eduardo-research-manager'); ?></th>
+                <th scope="col"><?php echo esc_html__('DOI', 'eduardo-research-manager'); ?></th>
+                <th scope="col"><?php echo esc_html__('Local title', 'eduardo-research-manager'); ?></th>
+                <th scope="col"><?php echo esc_html__('Zenodo title', 'eduardo-research-manager'); ?></th>
+                <th scope="col"><?php echo esc_html__('Title match', 'eduardo-research-manager'); ?></th>
               </tr></thead><tbody>
                 <?php foreach (array_slice($matches, 0, 30) as $match) : ?>
                   <?php
@@ -112,7 +111,7 @@ final class Eduardo_Research_Manager_Zenodo_Admin {
                     <td><strong><?php echo ! empty($match['title_matches']) ? esc_html__('YES', 'eduardo-research-manager') : esc_html__('REVIEW', 'eduardo-research-manager'); ?></strong></td>
                   </tr>
                 <?php endforeach; ?>
-              </tbody></table>
+              </tbody></table></div>
             <?php endif; ?>
 
             <?php if ($remote_only) : ?>
@@ -130,7 +129,7 @@ final class Eduardo_Research_Manager_Zenodo_Admin {
               </ul>
             <?php endif; ?>
           <?php endif; ?>
-        </div>
+        </section>
         <?php
     }
 
