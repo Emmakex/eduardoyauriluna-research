@@ -1,0 +1,190 @@
+{
+  "action": "manager.tool.describe",
+  "command_id": "cmd-v2-eduardo-orcid-evidence-contract-20261201-03",
+  "command_sha256": "8b068f1b406d9a8cef9f13428ba130da5269fe105a7a34e54dc7868412d738a4",
+  "preflight": {
+    "checked": true,
+    "granted": true,
+    "read_only": true,
+    "required_capabilities": [
+      "site.read"
+    ]
+  },
+  "read_only": true,
+  "status": "success",
+  "tenant": "eduardo-research",
+  "tool": {
+    "description": "Create an exact stored Preview/Plan for one bounded Research evidence record. Identity mutations are deliberately excluded from this surface.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "data": {
+          "additionalProperties": false,
+          "properties": {
+            "affiliation": {
+              "maxLength": 1000,
+              "type": "string"
+            },
+            "company": {
+              "maxLength": 1000,
+              "type": "string"
+            },
+            "date": {
+              "maxLength": 1000,
+              "type": "string"
+            },
+            "dates": {
+              "maxLength": 1000,
+              "type": "string"
+            },
+            "end_date": {
+              "maxLength": 1000,
+              "type": "string"
+            },
+            "institution": {
+              "maxLength": 1000,
+              "type": "string"
+            },
+            "label": {
+              "maxLength": 1000,
+              "type": "string"
+            },
+            "organization": {
+              "maxLength": 1000,
+              "type": "string"
+            },
+            "period": {
+              "maxLength": 1000,
+              "type": "string"
+            },
+            "start_date": {
+              "maxLength": 1000,
+              "type": "string"
+            },
+            "status": {
+              "enum": [
+                "verified",
+                "unverified"
+              ],
+              "type": "string"
+            },
+            "summary": {
+              "maxLength": 12000,
+              "type": "string"
+            },
+            "title": {
+              "maxLength": 1000,
+              "type": "string"
+            },
+            "translations": {
+              "additionalProperties": false,
+              "properties": {
+                "es": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "affiliation": {
+                      "maxLength": 1000,
+                      "type": "string"
+                    },
+                    "company": {
+                      "maxLength": 1000,
+                      "type": "string"
+                    },
+                    "date": {
+                      "maxLength": 1000,
+                      "type": "string"
+                    },
+                    "dates": {
+                      "maxLength": 1000,
+                      "type": "string"
+                    },
+                    "end_date": {
+                      "maxLength": 1000,
+                      "type": "string"
+                    },
+                    "institution": {
+                      "maxLength": 1000,
+                      "type": "string"
+                    },
+                    "label": {
+                      "maxLength": 1000,
+                      "type": "string"
+                    },
+                    "organization": {
+                      "maxLength": 1000,
+                      "type": "string"
+                    },
+                    "period": {
+                      "maxLength": 1000,
+                      "type": "string"
+                    },
+                    "start_date": {
+                      "maxLength": 1000,
+                      "type": "string"
+                    },
+                    "summary": {
+                      "maxLength": 12000,
+                      "type": "string"
+                    },
+                    "title": {
+                      "maxLength": 1000,
+                      "type": "string"
+                    },
+                    "url": {
+                      "maxLength": 2000,
+                      "type": "string"
+                    },
+                    "value": {
+                      "maxLength": 1000,
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              },
+              "type": "object"
+            },
+            "url": {
+              "maxLength": 2000,
+              "type": "string"
+            },
+            "value": {
+              "maxLength": 1000,
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "evidenceConfirmed": {
+          "type": "boolean"
+        },
+        "evidenceReference": {
+          "maxLength": 512,
+          "type": "string"
+        },
+        "group": {
+          "enum": [
+            "profile",
+            "affiliations",
+            "identifiers",
+            "research_questions",
+            "methods",
+            "experience",
+            "education",
+            "awards",
+            "contact"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "group",
+        "data"
+      ],
+      "type": "object"
+    },
+    "name": "site_evidence_create_plan"
+  },
+  "version": "1"
+}
