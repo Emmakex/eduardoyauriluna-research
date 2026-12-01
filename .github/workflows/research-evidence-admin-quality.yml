@@ -86,7 +86,8 @@ jobs:
           ob_start(); (new Eduardo_Research_Manager_Evidence_Admin())->render(); $html = (string) ob_get_clean();
           foreach ([
               "Research Evidence","Verified academic identity","Evidence groups","Academic evidence gate",
-              "Create Research profile evidence","Existing evidence records","Preview new evidence record"
+              "Create Research profile evidence","Existing evidence records","Preview new evidence record",
+              "erm-evidence-workspace","Academic evidence groups","aria-current=\"page\"","Additional record fields","Spanish translation","Back to Research Dashboard","erm-evidence-create-title","erm-evidence-reference-create-help"
           ] as $needle) {
               if (false === strpos($html,$needle)) { fwrite(STDERR,"missing marker: {$needle}\n"); exit(1); }
           }
@@ -182,6 +183,17 @@ jobs:
           foreach (["ORCID test fixture","CI synthetic ORCID verification source","Edit selected evidence record","Preview evidence changes","Preview evidence deletion"] as $needle) {
               if (false === strpos($html,$needle)) { fwrite(STDERR,"missing identifier marker: {$needle}\n"); exit(1); }
           }
+          preg_match_all("/\\sid=\"([^\"]+)\"/", $html, $ids);
+          if (count($ids[1]) !== count(array_unique($ids[1]))) { fwrite(STDERR,"duplicate HTML IDs in Academic Evidence\n"); exit(1); }
+          preg_match_all("/<label[^>]*\\sfor=\"([^\"]+)\"/", $html, $labels);
+          foreach ($labels[1] as $target) {
+              if (! in_array($target,$ids[1],true)) { fwrite(STDERR,"unassociated form label: {$target}\n"); exit(1); }
+          }
+          foreach (["erm-evidence-create-value","erm-evidence-edit-value","erm-evidence-edit-es_value","erm-evidence-reference-create","erm-evidence-reference-edit","erm-evidence-reference-delete","scope=\"col\"","scope=\"row\""] as $needle) {
+              if (false===strpos($html,$needle)) { fwrite(STDERR,"missing accessibility marker: {$needle}\n"); exit(1); }
+          }
+          if (strpos($html,"Existing evidence records") >= strpos($html,"Create Academic identifiers evidence")) { fwrite(STDERR,"Existing evidence must precede create form\n"); exit(1); }
+
           ' --allow-root
 
       - name: Update identifier and preserve Spanish localization
