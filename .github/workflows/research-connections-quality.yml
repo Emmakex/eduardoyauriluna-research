@@ -139,6 +139,11 @@ jobs:
           cd /tmp/research-connections-wp
           wp eval '
           wp_set_current_user(1);
+          // WP-CLI is not an admin request, so register the actual admin providers for this rendering test.
+          if (! has_action("eduardo_research_academic_connections_sections")) {
+              (new Eduardo_Research_Manager_Zenodo_Admin())->register();
+              (new Eduardo_Research_Manager_GitHub_Admin())->register();
+          }
           ob_start(); (new Eduardo_Research_Manager_Connections_Admin())->render(); $connections=(string)ob_get_clean();
           foreach ([
               "Academic Connections","Read before write","ORCID","Google Scholar","Crossref","Zenodo","OpenAlex","GitHub",
