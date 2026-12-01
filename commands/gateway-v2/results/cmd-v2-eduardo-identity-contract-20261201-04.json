@@ -1,0 +1,59 @@
+{
+  "action": "manager.tool.describe",
+  "command_id": "cmd-v2-eduardo-identity-contract-20261201-04",
+  "command_sha256": "d22c7eabe15947341423fa140aa4f2a15413861fd3a2344470961e4924b0473a",
+  "preflight": {
+    "checked": true,
+    "granted": true,
+    "read_only": true,
+    "required_capabilities": [
+      "site.read"
+    ]
+  },
+  "read_only": true,
+  "status": "success",
+  "tenant": "eduardo-research",
+  "tool": {
+    "description": "Create an evidence-gated Preview/Plan for canonical name/headline/headline_es only. This is an elevated commercial capability.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "changes": {
+          "additionalProperties": false,
+          "properties": {
+            "headline": {
+              "maxLength": 1000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "headline_es": {
+              "maxLength": 1000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "name": {
+              "maxLength": 1000,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "evidenceConfirmed": {
+          "type": "boolean"
+        },
+        "evidenceReference": {
+          "maxLength": 512,
+          "type": "string"
+        }
+      },
+      "required": [
+        "changes"
+      ],
+      "type": "object"
+    },
+    "name": "site_identity_profile_update_plan"
+  },
+  "version": "1"
+}
