@@ -9,6 +9,8 @@ final class Eduardo_Research_Manager_Object_Admin {
     private const EDIT_PREFIX = 'eduardo_research_manager_object_edit_';
     private const NOTICE_PREFIX = 'eduardo_research_manager_object_notice_';
 
+    private string $field_context = 'create';
+
     public function register(): void {
         add_action('admin_menu', array($this, 'menu'));
         add_action('admin_post_eduardo_research_manager_preview_object', array($this, 'handle_preview'));
@@ -46,7 +48,29 @@ final class Eduardo_Research_Manager_Object_Admin {
         $notice = $this->pull_notice();
         $spec = $kinds[$kind];
         ?>
-        <div class="wrap">
+        <div class="wrap erm-objects-workspace" id="erm-objects-workspace">
+          <style>
+            .erm-objects-workspace { max-width:1440px; }
+            .erm-objects-workspace *, .erm-objects-workspace *::before, .erm-objects-workspace *::after { box-sizing:border-box; }
+            .erm-objects-workspace .erm-object-panel { min-width:0; margin:16px 0; padding:20px; background:#fff; border:1px solid #c3c4c7; border-radius:6px; }
+            .erm-objects-workspace .erm-object-panel > h2 { margin-top:0; }
+            .erm-objects-workspace .erm-object-nav { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr)); gap:8px; margin:16px 0; }
+            .erm-objects-workspace .erm-object-nav a { display:block; min-height:40px; padding:10px 12px; border:1px solid #8c8f94; border-radius:4px; background:#fff; color:#135e96; text-decoration:none; overflow-wrap:anywhere; }
+            .erm-objects-workspace .erm-object-nav a[aria-current="page"] { color:#fff; background:#135e96; border-color:#135e96; font-weight:600; }
+            .erm-objects-workspace .erm-object-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:16px; }
+            .erm-objects-workspace .erm-object-field { min-width:0; }
+            .erm-objects-workspace .erm-object-field > label { display:block; font-weight:600; margin-bottom:5px; }
+            .erm-objects-workspace .erm-object-field input:not([type=checkbox]), .erm-objects-workspace .erm-object-field textarea, .erm-objects-workspace .erm-object-field select { width:100%; max-width:100%; min-width:0; }
+            .erm-objects-workspace .erm-object-full { grid-column:1/-1; }
+            .erm-objects-workspace summary { cursor:pointer; padding:10px 0; font-weight:600; }
+            .erm-objects-workspace .button { min-height:36px; white-space:normal; line-height:1.5; padding-top:6px; padding-bottom:6px; }
+            .erm-objects-workspace :is(a,summary,input,select,textarea,button,.erm-object-scroll):focus-visible { outline:3px solid #2271b1; outline-offset:3px; }
+            .erm-objects-workspace code, .erm-objects-workspace td, .erm-objects-workspace th { overflow-wrap:anywhere; white-space:normal; }
+            .erm-objects-workspace .erm-object-scroll { overflow-x:auto; max-width:100%; }
+            .erm-objects-workspace .erm-object-scroll table { min-width:520px; }
+            .erm-objects-workspace fieldset { min-width:0; }
+            @media (max-width:782px) { .erm-objects-workspace .erm-object-panel { padding:14px; } .erm-objects-workspace .erm-object-grid { grid-template-columns:1fr; } }
+          </style>
           <h1><?php echo esc_html__('Research Objects', 'eduardo-research-manager'); ?></h1>
           <p><?php echo esc_html__('Evidence-aware structured authoring for publications, research projects, research software and datasets. The Theme remains responsible for public layouts and rendering.', 'eduardo-research-manager'); ?></p>
 
@@ -54,51 +78,89 @@ final class Eduardo_Research_Manager_Object_Admin {
             <div class="notice notice-<?php echo esc_attr((string) $notice['type']); ?> is-dismissible"><p><?php echo esc_html((string) $notice['message']); ?></p></div>
           <?php endif; ?>
 
-          <form method="get" action="<?php echo esc_url(admin_url('tools.php')); ?>" style="display:flex;gap:12px;align-items:end;margin:12px 0 18px;flex-wrap:wrap">
+          <p><a class="button" href="<?php echo esc_url(admin_url('admin.php?page=eduardo-research-workspace')); ?>"><?php echo esc_html__('Back to Research Dashboard', 'eduardo-research-manager'); ?></a></p>
+          <?php if ($prepared) : ?>
+            <section class="erm-object-panel">
+            <h2><?php echo esc_html__('Prepared Research Object change', 'eduardo-research-manager'); ?></h2>
+            <?php $actions = is_array($prepared['plan']['actions'] ?? null) ? count($prepared['plan']['actions']) : 0; ?>
+            <table class="widefat striped" style="max-width:900px"><tbody>
+              <tr><th scope="row"><?php echo esc_html__('Object type', 'eduardo-research-manager'); ?></th><td><?php echo esc_html(strtoupper((string) ($prepared['kind'] ?? ''))); ?></td></tr>
+              <tr><th scope="row"><?php echo esc_html__('Mode', 'eduardo-research-manager'); ?></th><td><?php echo esc_html(strtoupper((string) ($prepared['mode'] ?? ''))); ?></td></tr>
+              <tr><th scope="row"><?php echo esc_html__('Status', 'eduardo-research-manager'); ?></th><td><?php echo esc_html(strtoupper((string) ($prepared['status'] ?? ''))); ?></td></tr>
+              <tr><th scope="row"><?php echo esc_html__('Risk', 'eduardo-research-manager'); ?></th><td><?php echo esc_html(strtoupper((string) ($prepared['risk'] ?? ''))); ?></td></tr>
+              <tr><th scope="row"><?php echo esc_html__('Mutation actions', 'eduardo-research-manager'); ?></th><td><?php echo esc_html((string) $actions); ?></td></tr>
+              <tr><th scope="row"><?php echo esc_html__('Apply gate', 'eduardo-research-manager'); ?></th><td><?php echo ! empty($prepared['apply_allowed']) ? esc_html__('Allowed', 'eduardo-research-manager') : esc_html__('Blocked', 'eduardo-research-manager'); ?></td></tr>
+              <?php if (empty($prepared['apply_allowed']) && '' !== (string) ($prepared['apply_blocker'] ?? '')) : ?><tr><th scope="row"><?php echo esc_html__('Blocker', 'eduardo-research-manager'); ?></th><td><?php echo esc_html((string) $prepared['apply_blocker']); ?></td></tr><?php endif; ?>
+              <tr><th scope="row"><?php echo esc_html__('Plan ID', 'eduardo-research-manager'); ?></th><td><code><?php echo esc_html((string) ($prepared['plan_id'] ?? 'already-matching')); ?></code></td></tr>
+            </tbody></table>
+            <?php if (in_array((string) ($prepared['status'] ?? ''), array('create','change'), true) && ! empty($prepared['apply_allowed'])) : ?>
+              <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" style="margin-top:12px"><input type="hidden" name="action" value="eduardo_research_manager_apply_object_preview"><?php $this->render_nonce('erm_object_apply'); ?><?php submit_button(__('Apply prepared Research Object change', 'eduardo-research-manager'), 'primary', 'erm-object-apply', false); ?></form>
+            <?php elseif ('already-matching' === (string) ($prepared['status'] ?? '')) : ?>
+              <p><strong><?php echo esc_html__('No mutation required: this Research Object already matches the prepared structured state.', 'eduardo-research-manager'); ?></strong></p>
+            <?php else : ?>
+              <p><strong><?php echo esc_html__('Apply is blocked. Confirm the academic evidence and provide its source/reference, then prepare a new Preview.', 'eduardo-research-manager'); ?></strong></p>
+            <?php endif; ?>
+            </section>
+          <?php endif; ?>
+
+          <?php if ($last_edit && ! empty($last_edit['snapshot_id'])) : ?>
+            <section class="erm-object-panel">
+            <h2><?php echo esc_html__('Latest reversible Research Object edit', 'eduardo-research-manager'); ?></h2>
+            <p><strong><?php echo esc_html(strtoupper((string) ($last_edit['kind'] ?? ''))); ?> / <?php echo esc_html(strtoupper((string) ($last_edit['mode'] ?? ''))); ?></strong> — <?php echo esc_html((string) ($last_edit['applied_at'] ?? '')); ?></p>
+            <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>"><input type="hidden" name="action" value="eduardo_research_manager_rollback_object_edit"><?php $this->render_nonce('erm_object_rollback'); ?><?php submit_button(__('Rollback latest Research Object edit', 'eduardo-research-manager'), 'secondary', 'erm-object-rollback', false); ?></form>
+            </section>
+          <?php endif; ?>
+          <nav class="erm-object-nav" aria-label="<?php echo esc_attr__('Research collections', 'eduardo-research-manager'); ?>">
+            <?php foreach ($kinds as $candidate=>$candidate_spec) : ?>
+              <a href="<?php echo esc_url($this->url(array('erm_object_kind'=>$candidate,'erm_object_language'=>$language))); ?>"<?php if ($kind === $candidate) : ?> aria-current="page"<?php endif; ?>><?php echo esc_html((string) $candidate_spec['plural']); ?></a>
+            <?php endforeach; ?>
+          </nav>
+          <form method="get" action="<?php echo esc_url(admin_url('tools.php')); ?>" style="display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin:12px 0">
             <input type="hidden" name="page" value="eduardo-research-objects">
-            <p style="margin:0"><label for="erm-object-kind"><strong><?php echo esc_html__('Object type', 'eduardo-research-manager'); ?></strong></label><br>
-              <select id="erm-object-kind" name="erm_object_kind">
-                <?php foreach ($kinds as $candidate => $candidate_spec) : ?><option value="<?php echo esc_attr($candidate); ?>" <?php selected($kind, $candidate); ?>><?php echo esc_html((string) $candidate_spec['plural']); ?></option><?php endforeach; ?>
-              </select>
-            </p>
+            <input type="hidden" name="erm_object_kind" value="<?php echo esc_attr($kind); ?>">
             <p style="margin:0"><label for="erm-object-language"><strong><?php echo esc_html__('Language', 'eduardo-research-manager'); ?></strong></label><br>
               <select id="erm-object-language" name="erm_object_language">
                 <?php foreach ($languages as $candidate) : ?><option value="<?php echo esc_attr((string) $candidate); ?>" <?php selected($language, (string) $candidate); ?>><?php echo esc_html(strtoupper((string) $candidate)); ?></option><?php endforeach; ?>
               </select>
             </p>
-            <?php submit_button(__('Filter Research Objects', 'eduardo-research-manager'), 'secondary', 'submit', false); ?>
+            <?php submit_button(__('Filter Research Objects', 'eduardo-research-manager'), 'secondary', 'erm-object-filter', false); ?>
           </form>
 
-          <h2><?php echo esc_html(sprintf('Create %s', (string) $spec['singular'])); ?></h2>
-          <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" style="max-width:1100px">
-            <input type="hidden" name="action" value="eduardo_research_manager_preview_object">
-            <input type="hidden" name="editor_mode" value="create">
-            <input type="hidden" name="object_kind" value="<?php echo esc_attr($kind); ?>">
-            <?php wp_nonce_field('erm_object_preview'); ?>
-            <?php $this->render_fields($kind, $this->defaults($kind, $language), $languages, 'create'); ?>
-            <?php $this->render_evidence_fields(); ?>
-            <?php submit_button(sprintf(__('Preview new %s', 'eduardo-research-manager'), (string) $spec['singular']), 'secondary', 'submit', false); ?>
-          </form>
-
+          <section class="erm-object-panel">
           <h2><?php echo esc_html(sprintf('%s — %s', (string) $spec['plural'], strtoupper($language))); ?></h2>
           <?php if (is_wp_error($rows)) : ?>
             <div class="notice notice-error inline"><p><?php echo esc_html($rows->get_error_message()); ?></p></div>
           <?php elseif (! $rows) : ?>
             <p><?php echo esc_html(sprintf('No %s exist in this language yet.', strtolower((string) $spec['plural']))); ?></p>
           <?php else : ?>
-            <table class="widefat striped" style="max-width:1100px"><thead><tr><th><?php echo esc_html__('Record', 'eduardo-research-manager'); ?></th><th><?php echo esc_html__('Structured status', 'eduardo-research-manager'); ?></th><th><?php echo esc_html__('WordPress state', 'eduardo-research-manager'); ?></th><th><?php echo esc_html__('Action', 'eduardo-research-manager'); ?></th></tr></thead><tbody>
+            <div class="erm-object-scroll" role="region" tabindex="0" aria-label="<?php echo esc_attr__('Research records', 'eduardo-research-manager'); ?>"><table class="widefat striped"><thead><tr><th scope="col"><?php echo esc_html__('Record', 'eduardo-research-manager'); ?></th><th scope="col"><?php echo esc_html__('Structured status', 'eduardo-research-manager'); ?></th><th scope="col"><?php echo esc_html__('WordPress state', 'eduardo-research-manager'); ?></th><th scope="col"><?php echo esc_html__('Action', 'eduardo-research-manager'); ?></th></tr></thead><tbody>
               <?php foreach ($rows as $row) : ?>
                 <tr>
                   <td><strong><?php echo esc_html((string) $row['title']); ?></strong><br><code><?php echo esc_html((string) $row['slug']); ?></code></td>
                   <td><?php echo esc_html($this->structured_status($kind, $row)); ?></td>
                   <td><?php echo esc_html(strtoupper((string) $row['status'])); ?></td>
-                  <td><a href="<?php echo esc_url($this->url(array('erm_object_kind'=>$kind,'erm_object_language'=>$language,'erm_object_id'=>(int) $row['post_id']))); ?>"><?php echo esc_html__('Edit structured record', 'eduardo-research-manager'); ?></a></td>
+                  <td><a href="<?php echo esc_url($this->url(array('erm_object_kind'=>$kind,'erm_object_language'=>$language,'erm_object_id'=>(int) $row['post_id']))); ?>"><?php echo esc_html(sprintf(__('Edit structured record: %s', 'eduardo-research-manager'), (string) $row['title'])); ?></a></td>
                 </tr>
               <?php endforeach; ?>
-            </tbody></table>
+            </tbody></table></div>
           <?php endif; ?>
 
+          </section>
+          <details class="erm-object-panel"<?php if (0 === $selected_id) : ?> open<?php endif; ?>>
+          <summary><?php echo esc_html(sprintf('Create %s', (string) $spec['singular'])); ?></summary>
+          <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" style="max-width:1100px">
+            <input type="hidden" name="action" value="eduardo_research_manager_preview_object">
+            <input type="hidden" name="editor_mode" value="create">
+            <input type="hidden" name="object_kind" value="<?php echo esc_attr($kind); ?>">
+            <?php $this->render_nonce('erm_object_preview'); ?>
+            <?php $this->render_fields($kind, $this->defaults($kind, $language), $languages, 'create'); ?>
+            <?php $this->render_evidence_fields(); ?>
+            <?php submit_button(sprintf(__('Preview new %s', 'eduardo-research-manager'), (string) $spec['singular']), 'secondary', 'erm-object-preview-create', false); ?>
+          </form>
+
+          </details>
           <?php if ($selected_id > 0) : ?>
+            <section class="erm-object-panel">
             <h2><?php echo esc_html(sprintf('Edit selected %s', (string) $spec['singular'])); ?></h2>
             <?php if (is_wp_error($selected)) : ?>
               <div class="notice notice-error inline"><p><?php echo esc_html($selected->get_error_message()); ?></p></div>
@@ -110,41 +172,15 @@ final class Eduardo_Research_Manager_Object_Admin {
                 <input type="hidden" name="editor_mode" value="update">
                 <input type="hidden" name="object_kind" value="<?php echo esc_attr($kind); ?>">
                 <input type="hidden" name="post_id" value="<?php echo esc_attr((string) $selected_id); ?>">
-                <?php wp_nonce_field('erm_object_preview'); ?>
+                <?php $this->render_nonce('erm_object_preview'); ?>
                 <?php $this->render_fields($kind, $selected, $languages, 'update'); ?>
                 <?php $this->render_evidence_fields(); ?>
-                <?php submit_button(sprintf(__('Preview %s changes', 'eduardo-research-manager'), (string) $spec['singular']), 'secondary', 'submit', false); ?>
+                <?php submit_button(sprintf(__('Preview %s changes', 'eduardo-research-manager'), (string) $spec['singular']), 'secondary', 'erm-object-preview-update', false); ?>
               </form>
             <?php endif; ?>
+            </section>
           <?php endif; ?>
 
-          <?php if ($prepared) : ?>
-            <h2><?php echo esc_html__('Prepared Research Object change', 'eduardo-research-manager'); ?></h2>
-            <?php $actions = is_array($prepared['plan']['actions'] ?? null) ? count($prepared['plan']['actions']) : 0; ?>
-            <table class="widefat striped" style="max-width:900px"><tbody>
-              <tr><th><?php echo esc_html__('Object type', 'eduardo-research-manager'); ?></th><td><?php echo esc_html(strtoupper((string) ($prepared['kind'] ?? ''))); ?></td></tr>
-              <tr><th><?php echo esc_html__('Mode', 'eduardo-research-manager'); ?></th><td><?php echo esc_html(strtoupper((string) ($prepared['mode'] ?? ''))); ?></td></tr>
-              <tr><th><?php echo esc_html__('Status', 'eduardo-research-manager'); ?></th><td><?php echo esc_html(strtoupper((string) ($prepared['status'] ?? ''))); ?></td></tr>
-              <tr><th><?php echo esc_html__('Risk', 'eduardo-research-manager'); ?></th><td><?php echo esc_html(strtoupper((string) ($prepared['risk'] ?? ''))); ?></td></tr>
-              <tr><th><?php echo esc_html__('Mutation actions', 'eduardo-research-manager'); ?></th><td><?php echo esc_html((string) $actions); ?></td></tr>
-              <tr><th><?php echo esc_html__('Apply gate', 'eduardo-research-manager'); ?></th><td><?php echo ! empty($prepared['apply_allowed']) ? esc_html__('Allowed', 'eduardo-research-manager') : esc_html__('Blocked', 'eduardo-research-manager'); ?></td></tr>
-              <?php if (empty($prepared['apply_allowed']) && '' !== (string) ($prepared['apply_blocker'] ?? '')) : ?><tr><th><?php echo esc_html__('Blocker', 'eduardo-research-manager'); ?></th><td><?php echo esc_html((string) $prepared['apply_blocker']); ?></td></tr><?php endif; ?>
-              <tr><th><?php echo esc_html__('Plan ID', 'eduardo-research-manager'); ?></th><td><code><?php echo esc_html((string) ($prepared['plan_id'] ?? 'already-matching')); ?></code></td></tr>
-            </tbody></table>
-            <?php if (in_array((string) ($prepared['status'] ?? ''), array('create','change'), true) && ! empty($prepared['apply_allowed'])) : ?>
-              <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" style="margin-top:12px"><input type="hidden" name="action" value="eduardo_research_manager_apply_object_preview"><?php wp_nonce_field('erm_object_apply'); ?><?php submit_button(__('Apply prepared Research Object change', 'eduardo-research-manager'), 'primary', 'submit', false); ?></form>
-            <?php elseif ('already-matching' === (string) ($prepared['status'] ?? '')) : ?>
-              <p><strong><?php echo esc_html__('No mutation required: this Research Object already matches the prepared structured state.', 'eduardo-research-manager'); ?></strong></p>
-            <?php else : ?>
-              <p><strong><?php echo esc_html__('Apply is blocked. Confirm the academic evidence and provide its source/reference, then prepare a new Preview.', 'eduardo-research-manager'); ?></strong></p>
-            <?php endif; ?>
-          <?php endif; ?>
-
-          <?php if ($last_edit && ! empty($last_edit['snapshot_id'])) : ?>
-            <h2><?php echo esc_html__('Latest reversible Research Object edit', 'eduardo-research-manager'); ?></h2>
-            <p><strong><?php echo esc_html(strtoupper((string) ($last_edit['kind'] ?? ''))); ?> / <?php echo esc_html(strtoupper((string) ($last_edit['mode'] ?? ''))); ?></strong> — <?php echo esc_html((string) ($last_edit['applied_at'] ?? '')); ?></p>
-            <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>"><input type="hidden" name="action" value="eduardo_research_manager_rollback_object_edit"><?php wp_nonce_field('erm_object_rollback'); ?><?php submit_button(__('Rollback latest Research Object edit', 'eduardo-research-manager'), 'secondary', 'submit', false); ?></form>
-          <?php endif; ?>
         </div>
         <?php
     }
@@ -247,31 +283,35 @@ final class Eduardo_Research_Manager_Object_Admin {
 
     private function render_fields(string $kind, array $record, array $languages, string $mode): void {
         $language = sanitize_key((string) ($record['language'] ?? Eduardo_Research_Manager::contract()->default_language()));
-        echo '<table class="form-table" role="presentation"><tbody>';
+        $this->field_context = $mode;
+        $language_id = $this->field_id('language');
+        echo '<div class="erm-object-grid">';
         $this->text_row('Title', 'title', (string) ($record['title'] ?? ''), true);
         if ('create' === $mode) {
             $this->text_row('Permanent slug', 'slug', (string) ($record['slug'] ?? ''), true, 'Stable URL slug. It is immutable after creation in this Manager flow.');
         } else {
-            echo '<tr><th scope="row">Permanent slug</th><td><code>' . esc_html((string) ($record['slug'] ?? '')) . '</code></td></tr>';
+            echo '<div class="erm-object-field"><strong>Permanent slug</strong><p><code>' . esc_html((string) ($record['slug'] ?? '')) . '</code></p></div>';
         }
 
-        echo '<tr><th scope="row"><label for="erm-object-language-field">Language</label></th><td><select id="erm-object-language-field" name="language">';
+        echo '<div class="erm-object-field"><label for="' . esc_attr($language_id) . '">Language</label><select id="' . esc_attr($language_id) . '" name="language">';
         foreach ($languages as $candidate) {
             echo '<option value="' . esc_attr((string) $candidate) . '" ' . selected($language, (string) $candidate, false) . '>' . esc_html(strtoupper((string) $candidate)) . '</option>';
         }
-        echo '</select></td></tr>';
+        echo '</select></div>';
 
         if ('create' === $mode) {
             $status = sanitize_key((string) ($record['status'] ?? 'draft'));
-            echo '<tr><th scope="row"><label for="erm-object-status">WordPress state</label></th><td><select id="erm-object-status" name="status"><option value="draft" ' . selected($status, 'draft', false) . '>DRAFT</option><option value="publish" ' . selected($status, 'publish', false) . '>PUBLISH</option></select><p class="description">Creation only. Existing publication state is immutable in the structured update flow.</p></td></tr>';
+            echo '<div class="erm-object-field"><label for="erm-object-create-status">WordPress state</label><select id="erm-object-create-status" name="status" aria-describedby="erm-object-create-status-help"><option value="draft" ' . selected($status, 'draft', false) . '>DRAFT</option><option value="publish" ' . selected($status, 'publish', false) . '>PUBLISH</option></select><p class="description" id="erm-object-create-status-help">Creation only. Existing publication state is immutable in the structured update flow.</p></div>';
         } else {
-            echo '<tr><th scope="row">WordPress state</th><td><strong>' . esc_html(strtoupper((string) ($record['status'] ?? ''))) . '</strong></td></tr>';
+            echo '<div class="erm-object-field"><strong>WordPress state</strong><p>' . esc_html(strtoupper((string) ($record['status'] ?? ''))) . '</p></div>';
         }
 
         $this->textarea_row('Summary / excerpt', 'excerpt', (string) ($record['excerpt'] ?? ''), 4);
+        echo '</div><details><summary>' . esc_html__('Extended content', 'eduardo-research-manager') . '</summary><div class="erm-object-grid">';
         $this->textarea_row('Extended content', 'content', (string) ($record['content'] ?? ''), 8, 'Safe HTML is accepted and normalized by the Manager contract.');
+        echo '</div></details><h3>' . esc_html__('Collection metadata', 'eduardo-research-manager') . '</h3><div class="erm-object-grid">';
         $this->render_kind_fields($kind, $record, $language);
-        echo '</tbody></table>';
+        echo '</div>';
     }
 
     private function render_kind_fields(string $kind, array $record, string $language): void {
@@ -329,7 +369,7 @@ final class Eduardo_Research_Manager_Object_Admin {
     private function render_line_relations(string $language, array $selected): void {
         $selected = array_map('absint', $selected);
         $lines = function_exists('eduardo_research_collection_lines') ? eduardo_research_collection_lines($language) : array();
-        echo '<tr><th scope="row">Verified Research Lines</th><td>';
+        echo '<fieldset class="erm-object-full"><legend><strong>Verified Research Lines</strong></legend>';
         if (! $lines) {
             echo '<p class="description">No verified public Research Lines are available in this language. Relations can be added after Lines are verified.</p>';
         } else {
@@ -337,15 +377,16 @@ final class Eduardo_Research_Manager_Object_Admin {
                 echo '<label style="display:block;margin:4px 0"><input type="checkbox" name="line_ids[]" value="' . esc_attr((string) $line_id) . '" ' . checked(in_array((int) $line_id, $selected, true), true, false) . '> ' . esc_html((string) $title) . '</label>';
             }
         }
-        echo '</td></tr>';
+        echo '</fieldset>';
     }
 
     private function render_evidence_fields(): void {
+        $id = $this->field_id('evidence-reference');
         echo '<fieldset style="border:1px solid #c3c4c7;padding:12px 16px;margin:16px 0;max-width:900px"><legend><strong>Academic evidence gate</strong></legend>';
         echo '<label style="display:block;margin-bottom:8px"><input type="checkbox" name="evidence_confirmed" value="1"> I confirm the evidence-sensitive claims in this Preview are supported by the source/reference below.</label>';
-        echo '<label for="erm-object-evidence-reference"><strong>Evidence source / reference</strong></label><br>';
-        echo '<input id="erm-object-evidence-reference" class="regular-text" style="width:100%;max-width:760px" type="text" name="evidence_reference" value="" placeholder="DOI, repository URL, controlled document, dataset, CV source or verification note">';
-        echo '<p class="description">Create operations and evidence-sensitive metadata changes remain blocked until the underlying mutation plan has explicit evidence confirmation and a non-empty reference.</p>';
+        echo '<label for="' . esc_attr($id) . '"><strong>Evidence source / reference</strong></label><br>';
+        echo '<input id="' . esc_attr($id) . '" aria-describedby="' . esc_attr($id . '-help') . '" class="regular-text" style="width:100%;max-width:760px" type="text" name="evidence_reference" value="" placeholder="DOI, repository URL, controlled document, dataset, CV source or verification note">';
+        echo '<p class="description" id="' . esc_attr($id . '-help') . '">Create operations and evidence-sensitive metadata changes remain blocked until the underlying mutation plan has explicit evidence confirmation and a non-empty reference.</p>';
         echo '</fieldset>';
     }
 
@@ -464,25 +505,36 @@ final class Eduardo_Research_Manager_Object_Admin {
         return in_array($language, $languages, true) ? $language : (string) ($languages[0] ?? $default);
     }
 
+    private function field_id(string $name): string {
+        return 'erm-object-' . $this->field_context . '-' . $name;
+    }
+
     private function text_row(string $label, string $name, string $value, bool $required = false, string $description = ''): void {
-        echo '<tr><th scope="row"><label for="erm-object-' . esc_attr($name) . '">' . esc_html($label) . '</label></th><td><input id="erm-object-' . esc_attr($name) . '" class="regular-text" style="width:100%;max-width:760px" type="text" name="' . esc_attr($name) . '" value="' . esc_attr($value) . '"' . ($required ? ' required' : '') . '>';
-        if ('' !== $description) { echo '<p class="description">' . esc_html($description) . '</p>'; }
-        echo '</td></tr>';
+        $id = $this->field_id($name);
+        echo '<div class="erm-object-field"><label for="' . esc_attr($id) . '">' . esc_html($label) . '</label><input id="' . esc_attr($id) . '" class="regular-text" type="text" name="' . esc_attr($name) . '" value="' . esc_attr($value) . '"' . ($required ? ' required' : '') . ('' !== $description ? ' aria-describedby="' . esc_attr($id . '-help') . '"' : '') . '>';
+        if ('' !== $description) { echo '<p class="description" id="' . esc_attr($id . '-help') . '">' . esc_html($description) . '</p>'; }
+        echo '</div>';
     }
 
     private function textarea_row(string $label, string $name, string $value, int $rows = 4, string $description = ''): void {
-        echo '<tr><th scope="row"><label for="erm-object-' . esc_attr($name) . '">' . esc_html($label) . '</label></th><td><textarea id="erm-object-' . esc_attr($name) . '" name="' . esc_attr($name) . '" rows="' . esc_attr((string) $rows) . '" style="width:100%;max-width:900px">' . esc_textarea($value) . '</textarea>';
-        if ('' !== $description) { echo '<p class="description">' . esc_html($description) . '</p>'; }
-        echo '</td></tr>';
+        $id = $this->field_id($name);
+        echo '<div class="erm-object-field erm-object-full"><label for="' . esc_attr($id) . '">' . esc_html($label) . '</label><textarea id="' . esc_attr($id) . '" name="' . esc_attr($name) . '" rows="' . esc_attr((string) $rows) . '"' . ('' !== $description ? ' aria-describedby="' . esc_attr($id . '-help') . '"' : '') . '>' . esc_textarea($value) . '</textarea>';
+        if ('' !== $description) { echo '<p class="description" id="' . esc_attr($id . '-help') . '">' . esc_html($description) . '</p>'; }
+        echo '</div>';
     }
 
     private function select_row(string $label, string $name, string $value, array $options, bool $allow_empty = false): void {
-        echo '<tr><th scope="row"><label for="erm-object-' . esc_attr($name) . '">' . esc_html($label) . '</label></th><td><select id="erm-object-' . esc_attr($name) . '" name="' . esc_attr($name) . '">';
+        $id = $this->field_id($name);
+        echo '<div class="erm-object-field"><label for="' . esc_attr($id) . '">' . esc_html($label) . '</label><select id="' . esc_attr($id) . '" name="' . esc_attr($name) . '">';
         if ($allow_empty) { echo '<option value="">—</option>'; }
         foreach ($options as $option => $option_label) {
             echo '<option value="' . esc_attr((string) $option) . '" ' . selected($value, (string) $option, false) . '>' . esc_html((string) $option_label) . '</option>';
         }
-        echo '</select></td></tr>';
+        echo '</select></div>';
+    }
+
+    private function render_nonce(string $action): void {
+        echo str_replace(array(' id="_wpnonce"', ' id="_wp_http_referer"'), '', wp_nonce_field($action, '_wpnonce', true, false));
     }
 
     private function scalar(array $source, string $key, string $default = ''): string {
