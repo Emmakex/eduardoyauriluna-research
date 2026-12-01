@@ -43,47 +43,99 @@ final class Eduardo_Research_Manager_Translation_Admin {
         $last_edit = is_array($last_edit) ? $last_edit : array();
         $notice = $this->pull_notice();
         ?>
-        <div class="wrap">
+        <div class="wrap erm-translation-workspace" id="erm-translation-workspace">
+          <style>
+            .erm-translation-workspace { max-width:1440px; }
+            .erm-translation-workspace *, .erm-translation-workspace *::before, .erm-translation-workspace *::after { box-sizing:border-box; }
+            .erm-translation-workspace .erm-translation-panel { min-width:0; margin:16px 0; padding:20px; background:#fff; border:1px solid #c3c4c7; border-radius:6px; }
+            .erm-translation-workspace .erm-translation-panel > h2 { margin-top:0; }
+            .erm-translation-workspace .erm-translation-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:16px; }
+            .erm-translation-workspace .erm-translation-field { min-width:0; overflow-wrap:anywhere; }
+            .erm-translation-workspace .erm-translation-field label { display:block; font-weight:600; margin-bottom:5px; }
+            .erm-translation-workspace .erm-translation-field select, .erm-translation-workspace input[type=text] { width:100%; min-width:0; max-width:100%; }
+            .erm-translation-workspace .erm-translation-nav { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr)); gap:8px; margin:16px 0; }
+            .erm-translation-workspace .erm-translation-nav a { display:block; min-height:40px; padding:10px 12px; border:1px solid #8c8f94; border-radius:4px; background:#fff; color:#135e96; text-decoration:none; overflow-wrap:anywhere; }
+            .erm-translation-workspace .erm-translation-nav a[aria-current="page"] { color:#fff; background:#135e96; border-color:#135e96; font-weight:600; }
+            .erm-translation-workspace .erm-translation-scroll { overflow-x:auto; max-width:100%; }
+            .erm-translation-workspace .erm-translation-scroll table { min-width:680px; }
+            .erm-translation-workspace td, .erm-translation-workspace th, .erm-translation-workspace code { overflow-wrap:anywhere; white-space:normal; }
+            .erm-translation-workspace summary { cursor:pointer; padding:10px 0; font-weight:600; }
+            .erm-translation-workspace .button { min-height:36px; white-space:normal; line-height:1.5; padding-top:6px; padding-bottom:6px; }
+            .erm-translation-workspace :is(a,summary,input,select,button,.erm-translation-scroll):focus-visible { outline:3px solid #2271b1; outline-offset:3px; }
+            .erm-translation-workspace fieldset { min-width:0; }
+            @media (max-width:782px) { .erm-translation-workspace .erm-translation-panel { padding:14px; } .erm-translation-workspace .erm-translation-grid { grid-template-columns:1fr; } }
+          </style>
           <h1><?php echo esc_html__('Research Translations', 'eduardo-research-manager'); ?></h1>
           <p><?php echo esc_html__('Pair existing English and Spanish Research records so the Theme can emit deterministic alternate-language navigation, hreflang and related academic metadata.', 'eduardo-research-manager'); ?></p>
 
           <?php if ($notice) : ?><div class="notice notice-<?php echo esc_attr((string) $notice['type']); ?> is-dismissible"><p><?php echo esc_html((string) $notice['message']); ?></p></div><?php endif; ?>
 
-          <form method="get" action="<?php echo esc_url(admin_url('tools.php')); ?>" style="margin:12px 0 18px">
-            <input type="hidden" name="page" value="eduardo-research-translations">
-            <label for="erm-translation-type"><strong><?php echo esc_html__('Research resource type', 'eduardo-research-manager'); ?></strong></label><br>
-            <select id="erm-translation-type" name="erm_translation_type">
-              <?php foreach ($types as $candidate => $label) : ?><option value="<?php echo esc_attr($candidate); ?>" <?php selected($post_type, $candidate); ?>><?php echo esc_html((string) $label); ?></option><?php endforeach; ?>
-            </select>
-            <?php submit_button(__('Filter records', 'eduardo-research-manager'), 'secondary', 'submit', false); ?>
-          </form>
-
-          <h2><?php echo esc_html(sprintf('Pair %s', (string) $types[$post_type])); ?></h2>
-          <?php if (is_wp_error($en) || is_wp_error($es)) : ?>
-            <div class="notice notice-error inline"><p><?php echo esc_html(is_wp_error($en) ? $en->get_error_message() : $es->get_error_message()); ?></p></div>
-          <?php elseif (! $en || ! $es) : ?>
-            <p><?php echo esc_html__('A published English and Spanish record are both required before a translation pair can be prepared.', 'eduardo-research-manager'); ?></p>
-          <?php else : ?>
-            <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" style="max-width:1000px">
-              <input type="hidden" name="action" value="eduardo_research_manager_preview_translation">
-              <input type="hidden" name="translation_operation" value="pair">
-              <input type="hidden" name="post_type" value="<?php echo esc_attr($post_type); ?>">
-              <?php wp_nonce_field('erm_translation_preview'); ?>
-              <table class="form-table" role="presentation"><tbody>
-                <tr><th scope="row"><label for="erm-translation-en">English record</label></th><td><?php $this->candidate_select('erm-translation-en', 'first_id', $en); ?></td></tr>
-                <tr><th scope="row"><label for="erm-translation-es">Spanish record</label></th><td><?php $this->candidate_select('erm-translation-es', 'second_id', $es); ?></td></tr>
-              </tbody></table>
-              <?php $this->render_evidence_fields($post_type); ?>
-              <?php submit_button(__('Preview EN/ES pairing', 'eduardo-research-manager'), 'secondary', 'submit', false); ?>
-            </form>
+          <p><a class="button" href="<?php echo esc_url(admin_url('admin.php?page=eduardo-research-workspace')); ?>"><?php echo esc_html__('Back to Research Dashboard', 'eduardo-research-manager'); ?></a></p>
+          <?php if ($prepared) : ?>
+            <section class="erm-translation-panel">
+            <h2><?php echo esc_html__('Prepared Translation change', 'eduardo-research-manager'); ?></h2>
+            <?php $actions = is_array($prepared['plan']['actions'] ?? null) ? count($prepared['plan']['actions']) : 0; ?>
+            <table class="widefat striped" style="max-width:900px"><tbody>
+              <tr><th scope="row">Operation</th><td><?php echo esc_html(strtoupper((string) ($prepared['operation'] ?? ''))); ?></td></tr>
+              <tr><th scope="row">Status</th><td><?php echo esc_html(strtoupper((string) ($prepared['status'] ?? ''))); ?></td></tr>
+              <tr><th scope="row">Risk</th><td><?php echo esc_html(strtoupper((string) ($prepared['risk'] ?? ''))); ?></td></tr>
+              <tr><th scope="row">Mutation actions</th><td><?php echo esc_html((string) $actions); ?></td></tr>
+              <tr><th scope="row">Apply gate</th><td><?php echo ! empty($prepared['apply_allowed']) ? esc_html__('Allowed', 'eduardo-research-manager') : esc_html__('Blocked', 'eduardo-research-manager'); ?></td></tr>
+              <?php if (empty($prepared['apply_allowed']) && '' !== (string) ($prepared['apply_blocker'] ?? '')) : ?><tr><th scope="row">Blocker</th><td><?php echo esc_html((string) $prepared['apply_blocker']); ?></td></tr><?php endif; ?>
+              <tr><th scope="row">Plan ID</th><td><code><?php echo esc_html((string) ($prepared['plan_id'] ?? '')); ?></code></td></tr>
+            </tbody></table>
+            <?php if ('already-matching' === (string) ($prepared['status'] ?? '')) : ?>
+              <p><strong><?php echo esc_html__('No mutation required: these records are already paired with the prepared evidence state.', 'eduardo-research-manager'); ?></strong></p>
+            <?php elseif (! empty($prepared['apply_allowed'])) : ?>
+              <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" style="margin-top:12px"><input type="hidden" name="action" value="eduardo_research_manager_apply_translation_preview"><?php $this->render_nonce('erm_translation_apply'); ?><?php submit_button(__('Apply prepared Translation change', 'eduardo-research-manager'), 'primary', 'erm-translation-apply-submit', false); ?></form>
+            <?php else : ?>
+              <p><strong><?php echo esc_html__('Apply is blocked. Structured Research pair changes require explicit evidence confirmation and a source/reference.', 'eduardo-research-manager'); ?></strong></p>
+            <?php endif; ?>
+            </section>
           <?php endif; ?>
 
+          <?php if ($last_edit && ! empty($last_edit['snapshot_id'])) : ?>
+            <section class="erm-translation-panel">
+            <h2><?php echo esc_html__('Latest reversible Translation edit', 'eduardo-research-manager'); ?></h2>
+            <p><strong><?php echo esc_html(strtoupper((string) ($last_edit['operation'] ?? ''))); ?></strong> — <?php echo esc_html((string) ($last_edit['applied_at'] ?? '')); ?></p>
+            <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>"><input type="hidden" name="action" value="eduardo_research_manager_rollback_translation_edit"><?php $this->render_nonce('erm_translation_rollback'); ?><?php submit_button(__('Rollback latest Translation edit', 'eduardo-research-manager'), 'secondary', 'erm-translation-rollback-submit', false); ?></form>
+            </section>
+          <?php endif; ?>
+          <nav class="erm-translation-nav" aria-label="<?php echo esc_attr__('Research resource types', 'eduardo-research-manager'); ?>">
+            <?php foreach ($types as $candidate=>$label) : ?>
+              <a href="<?php echo esc_url($this->url(array('erm_translation_type'=>$candidate))); ?>"<?php if ($post_type === $candidate) : ?> aria-current="page"<?php endif; ?>><?php echo esc_html((string) $label); ?></a>
+            <?php endforeach; ?>
+          </nav>
+          <?php if (! is_wp_error($en) && ! is_wp_error($es)) : ?>
+            <section class="erm-translation-panel">
+              <h2><?php echo esc_html__('Translation candidates', 'eduardo-research-manager'); ?></h2>
+              <p><?php echo esc_html__('Published eligible records in the current editor list (up to 200 per language). Unpaired does not necessarily mean a translation is missing; review each relationship.', 'eduardo-research-manager'); ?></p>
+              <div class="erm-translation-grid">
+                <?php foreach (array('English'=>$en,'Spanish'=>$es) as $label=>$candidates) : ?>
+                  <?php $unpaired = array_filter($candidates, static fn(array $row): bool => empty($row['counterpart_exists']) || (int) ($row['counterpart_id'] ?? 0) <= 0); ?>
+                  <div class="erm-translation-field">
+                    <h3><?php echo esc_html($label); ?></h3>
+                    <p><?php echo esc_html(sprintf(__('%d eligible records · %d without a linked counterpart', 'eduardo-research-manager'), count($candidates), count($unpaired))); ?></p>
+                    <?php if ($unpaired) : ?>
+                      <details><summary><?php echo esc_html__('Review unpaired records', 'eduardo-research-manager'); ?></summary>
+                        <ul style="list-style:disc;padding-left:22px">
+                          <?php foreach ($unpaired as $candidate) : ?><li><?php echo esc_html((string) $candidate['title'] . ' (#' . (int) $candidate['post_id'] . ')'); ?></li><?php endforeach; ?>
+                        </ul>
+                      </details>
+                    <?php endif; ?>
+                  </div>
+                <?php endforeach; ?>
+              </div>
+            </section>
+          <?php endif; ?>
+
+          <section class="erm-translation-panel">
           <h2><?php echo esc_html__('Current bilateral pairs', 'eduardo-research-manager'); ?></h2>
           <?php $pairs = ! is_wp_error($en) ? array_values(array_filter($en, static fn(array $row): bool => ! empty($row['counterpart_exists']) && (int) ($row['counterpart_id'] ?? 0) > 0)) : array(); ?>
           <?php if (! $pairs) : ?>
             <p><?php echo esc_html__('No bilateral EN/ES pairs exist for this Research resource type yet.', 'eduardo-research-manager'); ?></p>
           <?php else : ?>
-            <table class="widefat striped" style="max-width:1100px"><thead><tr><th>English</th><th>Spanish counterpart</th><th>Evidence</th><th>Action</th></tr></thead><tbody>
+            <div class="erm-translation-scroll" role="region" tabindex="0" aria-label="<?php echo esc_attr__('Current bilateral pairs', 'eduardo-research-manager'); ?>"><table class="widefat striped"><thead><tr><th scope="col">English</th><th scope="col">Spanish counterpart</th><th scope="col">Evidence</th><th scope="col">Action</th></tr></thead><tbody>
               <?php foreach ($pairs as $row) : ?>
                 <?php $counterpart = $editor->inspect((int) $row['counterpart_id']); ?>
                 <tr>
@@ -96,47 +148,48 @@ final class Eduardo_Research_Manager_Translation_Admin {
                       <input type="hidden" name="translation_operation" value="unpair">
                       <input type="hidden" name="post_type" value="<?php echo esc_attr($post_type); ?>">
                       <input type="hidden" name="post_id" value="<?php echo esc_attr((string) $row['post_id']); ?>">
-                      <?php wp_nonce_field('erm_translation_preview'); ?>
+                      <?php $this->render_nonce('erm_translation_preview'); ?>
                       <?php if ('post' !== $post_type) : ?>
                         <label><input type="checkbox" name="evidence_confirmed" value="1"> Confirm evidence change</label><br>
-                        <input type="text" name="evidence_reference" class="regular-text" placeholder="Evidence/source for unpair">
+                        <label for="erm-translation-unpair-<?php echo esc_attr((string) $row['post_id']); ?>"><?php echo esc_html__('Evidence source for unpair', 'eduardo-research-manager'); ?></label><input id="erm-translation-unpair-<?php echo esc_attr((string) $row['post_id']); ?>" type="text" name="evidence_reference" class="regular-text" placeholder="Evidence/source for unpair">
                       <?php endif; ?>
-                      <?php submit_button(__('Preview unpair', 'eduardo-research-manager'), 'secondary small', 'submit', false); ?>
+                      <?php submit_button(__('Preview unpair', 'eduardo-research-manager'), 'secondary small', 'erm-translation-unpair-submit-' . (int) $row['post_id'], false); ?>
                     </form>
                   </td>
                 </tr>
               <?php endforeach; ?>
-            </tbody></table>
+            </tbody></table></div>
           <?php endif; ?>
 
-          <?php if ($prepared) : ?>
-            <h2><?php echo esc_html__('Prepared Translation change', 'eduardo-research-manager'); ?></h2>
-            <?php $actions = is_array($prepared['plan']['actions'] ?? null) ? count($prepared['plan']['actions']) : 0; ?>
-            <table class="widefat striped" style="max-width:900px"><tbody>
-              <tr><th>Operation</th><td><?php echo esc_html(strtoupper((string) ($prepared['operation'] ?? ''))); ?></td></tr>
-              <tr><th>Status</th><td><?php echo esc_html(strtoupper((string) ($prepared['status'] ?? ''))); ?></td></tr>
-              <tr><th>Risk</th><td><?php echo esc_html(strtoupper((string) ($prepared['risk'] ?? ''))); ?></td></tr>
-              <tr><th>Mutation actions</th><td><?php echo esc_html((string) $actions); ?></td></tr>
-              <tr><th>Apply gate</th><td><?php echo ! empty($prepared['apply_allowed']) ? esc_html__('Allowed', 'eduardo-research-manager') : esc_html__('Blocked', 'eduardo-research-manager'); ?></td></tr>
-              <?php if (empty($prepared['apply_allowed']) && '' !== (string) ($prepared['apply_blocker'] ?? '')) : ?><tr><th>Blocker</th><td><?php echo esc_html((string) $prepared['apply_blocker']); ?></td></tr><?php endif; ?>
-              <tr><th>Plan ID</th><td><code><?php echo esc_html((string) ($prepared['plan_id'] ?? '')); ?></code></td></tr>
-            </tbody></table>
-            <?php if ('already-matching' === (string) ($prepared['status'] ?? '')) : ?>
-              <p><strong><?php echo esc_html__('No mutation required: these records are already paired with the prepared evidence state.', 'eduardo-research-manager'); ?></strong></p>
-            <?php elseif (! empty($prepared['apply_allowed'])) : ?>
-              <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" style="margin-top:12px"><input type="hidden" name="action" value="eduardo_research_manager_apply_translation_preview"><?php wp_nonce_field('erm_translation_apply'); ?><?php submit_button(__('Apply prepared Translation change', 'eduardo-research-manager'), 'primary', 'submit', false); ?></form>
-            <?php else : ?>
-              <p><strong><?php echo esc_html__('Apply is blocked. Structured Research pair changes require explicit evidence confirmation and a source/reference.', 'eduardo-research-manager'); ?></strong></p>
-            <?php endif; ?>
+          </section>
+          <section class="erm-translation-panel">
+          <h2><?php echo esc_html(sprintf('Pair %s', (string) $types[$post_type])); ?></h2>
+          <?php if (is_wp_error($en) || is_wp_error($es)) : ?>
+            <div class="notice notice-error inline"><p><?php echo esc_html(is_wp_error($en) ? $en->get_error_message() : $es->get_error_message()); ?></p></div>
+          <?php elseif (! $en || ! $es) : ?>
+            <p><?php echo esc_html__('A published English and Spanish record are both required before a translation pair can be prepared.', 'eduardo-research-manager'); ?></p>
+          <?php else : ?>
+            <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" style="max-width:1000px">
+              <input type="hidden" name="action" value="eduardo_research_manager_preview_translation">
+              <input type="hidden" name="translation_operation" value="pair">
+              <input type="hidden" name="post_type" value="<?php echo esc_attr($post_type); ?>">
+              <?php $this->render_nonce('erm_translation_preview'); ?>
+              <div class="erm-translation-grid">
+                <div class="erm-translation-field"><label for="erm-translation-en">English record</label><?php $this->candidate_select('erm-translation-en', 'first_id', $en); ?></div>
+                <div class="erm-translation-field"><label for="erm-translation-es">Spanish record</label><?php $this->candidate_select('erm-translation-es', 'second_id', $es); ?></div>
+              </div>
+              <?php $this->render_evidence_fields($post_type); ?>
+              <?php submit_button(__('Preview EN/ES pairing', 'eduardo-research-manager'), 'secondary', 'erm-translation-pair-submit', false); ?>
+            </form>
           <?php endif; ?>
 
-          <?php if ($last_edit && ! empty($last_edit['snapshot_id'])) : ?>
-            <h2><?php echo esc_html__('Latest reversible Translation edit', 'eduardo-research-manager'); ?></h2>
-            <p><strong><?php echo esc_html(strtoupper((string) ($last_edit['operation'] ?? ''))); ?></strong> — <?php echo esc_html((string) ($last_edit['applied_at'] ?? '')); ?></p>
-            <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>"><input type="hidden" name="action" value="eduardo_research_manager_rollback_translation_edit"><?php wp_nonce_field('erm_translation_rollback'); ?><?php submit_button(__('Rollback latest Translation edit', 'eduardo-research-manager'), 'secondary', 'submit', false); ?></form>
-          <?php endif; ?>
+          </section>
         </div>
         <?php
+    }
+
+    private function render_nonce(string $action): void {
+        echo str_replace(array(' id="_wpnonce"', ' id="_wp_http_referer"'), '', wp_nonce_field($action, '_wpnonce', true, false));
     }
 
     public function handle_preview(): void {
@@ -221,7 +274,7 @@ final class Eduardo_Research_Manager_Translation_Admin {
     }
 
     private function candidate_select(string $id, string $name, array $rows): void {
-        echo '<select id="' . esc_attr($id) . '" name="' . esc_attr($name) . '" required style="min-width:420px">';
+        echo '<select id="' . esc_attr($id) . '" name="' . esc_attr($name) . '" required>';
         echo '<option value="">Select a published record</option>';
         foreach ($rows as $row) {
             $suffix = ! empty($row['counterpart_exists']) ? ' — paired #' . absint($row['counterpart_id']) : ' — unpaired';
@@ -237,8 +290,8 @@ final class Eduardo_Research_Manager_Translation_Admin {
         } else {
             echo '<label style="display:block;margin-bottom:8px"><input type="checkbox" name="evidence_confirmed" value="1"> I confirm that these EN/ES records are translations of the same Research object.</label>';
             echo '<label for="erm-translation-evidence"><strong>Evidence source / reference</strong></label><br>';
-            echo '<input id="erm-translation-evidence" class="regular-text" style="width:100%;max-width:760px" type="text" name="evidence_reference" placeholder="Controlled document, repository record, DOI metadata or verification note">';
-            echo '<p class="description">Structured Research pairings and unpairings remain blocked until the relationship change has an explicit verification reference.</p>';
+            echo '<input id="erm-translation-evidence" aria-describedby="erm-translation-evidence-help" class="regular-text" style="width:100%;max-width:760px" type="text" name="evidence_reference" placeholder="Controlled document, repository record, DOI metadata or verification note">';
+            echo '<p class="description" id="erm-translation-evidence-help">Structured Research pairings and unpairings remain blocked until the relationship change has an explicit verification reference.</p>';
         }
         echo '</fieldset>';
     }
