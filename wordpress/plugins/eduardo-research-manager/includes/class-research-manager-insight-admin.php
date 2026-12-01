@@ -43,7 +43,26 @@ final class Eduardo_Research_Manager_Insight_Admin {
         $last_edit = is_array($last_edit) ? $last_edit : array();
         $notice = $this->pull_notice();
         ?>
-        <div class="wrap">
+        <div class="wrap erm-insight-workspace" id="erm-insight-workspace">
+          <style>
+            .erm-insight-workspace { max-width:1440px; }
+            .erm-insight-workspace *, .erm-insight-workspace *::before, .erm-insight-workspace *::after { box-sizing:border-box; }
+            .erm-insight-workspace .erm-insight-panel { min-width:0; margin:16px 0; padding:20px; background:#fff; border:1px solid #c3c4c7; border-radius:6px; }
+            .erm-insight-workspace .erm-insight-panel > h2 { margin-top:0; }
+            .erm-insight-workspace .erm-insight-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:16px; }
+            .erm-insight-workspace .erm-insight-field { min-width:0; overflow-wrap:anywhere; }
+            .erm-insight-workspace .erm-insight-field label { display:block; font-weight:600; margin-bottom:5px; }
+            .erm-insight-workspace .erm-insight-field input:not([type=checkbox]), .erm-insight-workspace .erm-insight-field textarea, .erm-insight-workspace .erm-insight-field select { width:100%; min-width:0; max-width:100%; }
+            .erm-insight-workspace .erm-insight-field-full { grid-column:1/-1; }
+            .erm-insight-workspace summary { cursor:pointer; padding:10px 0; font-weight:600; }
+            .erm-insight-workspace .button { min-height:36px; white-space:normal; line-height:1.5; padding-top:6px; padding-bottom:6px; }
+            .erm-insight-workspace :is(a,summary,input,select,textarea,button,.erm-insight-scroll):focus-visible { outline:3px solid #2271b1; outline-offset:3px; }
+            .erm-insight-workspace code, .erm-insight-workspace td, .erm-insight-workspace th { overflow-wrap:anywhere; white-space:normal; }
+            .erm-insight-workspace .erm-insight-scroll { overflow-x:auto; max-width:100%; }
+            .erm-insight-workspace .erm-insight-scroll table { min-width:520px; }
+            .erm-insight-workspace fieldset { min-width:0; }
+            @media (max-width:782px) { .erm-insight-workspace .erm-insight-panel { padding:14px; } .erm-insight-workspace .erm-insight-grid { grid-template-columns:1fr; } }
+          </style>
           <h1><?php echo esc_html__('Research Insights', 'eduardo-research-manager'); ?></h1>
           <p><?php echo esc_html__('Structured editorial authoring for Research notes. The Manager controls content and metadata; the Research Theme controls rendering and layout.', 'eduardo-research-manager'); ?></p>
 
@@ -51,7 +70,34 @@ final class Eduardo_Research_Manager_Insight_Admin {
             <div class="notice notice-<?php echo esc_attr((string) $notice['type']); ?> is-dismissible"><p><?php echo esc_html((string) $notice['message']); ?></p></div>
           <?php endif; ?>
 
-          <form method="get" action="<?php echo esc_url(admin_url('tools.php')); ?>" style="display:flex;gap:12px;align-items:end;margin:12px 0 18px">
+          <p><a class="button" href="<?php echo esc_url(admin_url('admin.php?page=eduardo-research-workspace')); ?>"><?php echo esc_html__('Back to Research Dashboard', 'eduardo-research-manager'); ?></a></p>
+          <?php if ($prepared) : ?>
+            <section class="erm-insight-panel">
+            <h2><?php echo esc_html__('Prepared Insight change', 'eduardo-research-manager'); ?></h2>
+            <?php $actions = is_array($prepared['plan']['actions'] ?? null) ? count($prepared['plan']['actions']) : 0; ?>
+            <table class="widefat striped" style="max-width:900px"><tbody>
+              <tr><th scope="row"><?php echo esc_html__('Mode', 'eduardo-research-manager'); ?></th><td><?php echo esc_html(strtoupper((string) ($prepared['mode'] ?? ''))); ?></td></tr>
+              <tr><th scope="row"><?php echo esc_html__('Status', 'eduardo-research-manager'); ?></th><td><?php echo esc_html(strtoupper((string) ($prepared['status'] ?? ''))); ?></td></tr>
+              <tr><th scope="row"><?php echo esc_html__('Mutation actions', 'eduardo-research-manager'); ?></th><td><?php echo esc_html((string) $actions); ?></td></tr>
+              <tr><th scope="row"><?php echo esc_html__('Apply gate', 'eduardo-research-manager'); ?></th><td><?php echo ! empty($prepared['apply_allowed']) ? esc_html__('Allowed', 'eduardo-research-manager') : esc_html__('Blocked', 'eduardo-research-manager'); ?></td></tr>
+              <tr><th scope="row"><?php echo esc_html__('Plan ID', 'eduardo-research-manager'); ?></th><td><code><?php echo esc_html((string) ($prepared['plan_id'] ?? 'already-matching')); ?></code></td></tr>
+            </tbody></table>
+            <?php if (in_array((string) ($prepared['status'] ?? ''), array('create','change'), true) && ! empty($prepared['apply_allowed'])) : ?>
+              <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" style="margin-top:12px"><input type="hidden" name="action" value="eduardo_research_manager_apply_insight_preview"><?php $this->render_nonce('erm_insight_apply'); ?><?php submit_button(__('Apply prepared Insight change', 'eduardo-research-manager'), 'primary', 'erm-insight-submit-1', false); ?></form>
+            <?php elseif ('already-matching' === (string) ($prepared['status'] ?? '')) : ?>
+              <p><strong><?php echo esc_html__('No mutation required: the Insight already matches the prepared structured state.', 'eduardo-research-manager'); ?></strong></p>
+            <?php endif; ?>
+            </section>
+          <?php endif; ?>
+
+          <?php if ($last_edit && ! empty($last_edit['snapshot_id'])) : ?>
+            <section class="erm-insight-panel">
+            <h2><?php echo esc_html__('Latest reversible Insight edit', 'eduardo-research-manager'); ?></h2>
+            <p><strong><?php echo esc_html(strtoupper((string) ($last_edit['mode'] ?? ''))); ?></strong> — <?php echo esc_html((string) ($last_edit['applied_at'] ?? '')); ?></p>
+            <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>"><input type="hidden" name="action" value="eduardo_research_manager_rollback_insight_edit"><?php $this->render_nonce('erm_insight_rollback'); ?><?php submit_button(__('Rollback latest Insight edit', 'eduardo-research-manager'), 'secondary', 'erm-insight-submit-2', false); ?></form>
+            </section>
+          <?php endif; ?>
+          <form method="get" action="<?php echo esc_url(admin_url('tools.php')); ?>" style="display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin:12px 0 18px">
             <input type="hidden" name="page" value="eduardo-research-insights">
             <p style="margin:0">
               <label for="erm-insight-language"><strong><?php echo esc_html__('Language', 'eduardo-research-manager'); ?></strong></label><br>
@@ -59,40 +105,45 @@ final class Eduardo_Research_Manager_Insight_Admin {
                 <?php foreach ($languages as $candidate) : ?><option value="<?php echo esc_attr((string) $candidate); ?>" <?php selected($language, (string) $candidate); ?>><?php echo esc_html(strtoupper((string) $candidate)); ?></option><?php endforeach; ?>
               </select>
             </p>
-            <?php submit_button(__('Filter Insights', 'eduardo-research-manager'), 'secondary', 'submit', false); ?>
+            <?php submit_button(__('Filter Insights', 'eduardo-research-manager'), 'secondary', 'erm-insight-submit-3', false); ?>
           </form>
 
-          <h2><?php echo esc_html__('Create Research Insight', 'eduardo-research-manager'); ?></h2>
-          <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" style="max-width:1000px">
-            <input type="hidden" name="action" value="eduardo_research_manager_preview_insight">
-            <input type="hidden" name="editor_mode" value="create">
-            <?php wp_nonce_field('erm_insight_preview'); ?>
-            <table class="form-table" role="presentation"><tbody>
-              <tr><th><label for="erm-create-title"><?php echo esc_html__('Title', 'eduardo-research-manager'); ?></label></th><td><input class="regular-text" id="erm-create-title" name="title" required></td></tr>
-              <tr><th><label for="erm-create-slug"><?php echo esc_html__('Slug', 'eduardo-research-manager'); ?></label></th><td><input class="regular-text" id="erm-create-slug" name="slug"><p class="description"><?php echo esc_html__('Optional; generated from the title when empty.', 'eduardo-research-manager'); ?></p></td></tr>
-              <tr><th><label for="erm-create-language"><?php echo esc_html__('Language', 'eduardo-research-manager'); ?></label></th><td><select id="erm-create-language" name="language"><?php foreach ($languages as $candidate) : ?><option value="<?php echo esc_attr((string) $candidate); ?>" <?php selected($language, (string) $candidate); ?>><?php echo esc_html(strtoupper((string) $candidate)); ?></option><?php endforeach; ?></select></td></tr>
-              <tr><th><label for="erm-create-type"><?php echo esc_html__('Editorial type', 'eduardo-research-manager'); ?></label></th><td><select id="erm-create-type" name="insight_type"><?php foreach ($types as $value => $label) : ?><option value="<?php echo esc_attr((string) $value); ?>"><?php echo esc_html((string) $label); ?></option><?php endforeach; ?></select></td></tr>
-              <tr><th><label for="erm-create-status"><?php echo esc_html__('Initial status', 'eduardo-research-manager'); ?></label></th><td><select id="erm-create-status" name="status"><option value="draft"><?php echo esc_html__('Draft', 'eduardo-research-manager'); ?></option><option value="publish"><?php echo esc_html__('Publish', 'eduardo-research-manager'); ?></option></select></td></tr>
-              <tr><th><label for="erm-create-excerpt"><?php echo esc_html__('Excerpt', 'eduardo-research-manager'); ?></label></th><td><textarea class="large-text" rows="3" id="erm-create-excerpt" name="excerpt"></textarea></td></tr>
-              <tr><th><label for="erm-create-content"><?php echo esc_html__('Content', 'eduardo-research-manager'); ?></label></th><td><textarea class="large-text code" rows="10" id="erm-create-content" name="content"></textarea><p class="description"><?php echo esc_html__('Safe editorial HTML is permitted. Layout remains Theme-controlled.', 'eduardo-research-manager'); ?></p></td></tr>
-            </tbody></table>
-            <?php submit_button(__('Preview new Insight', 'eduardo-research-manager'), 'secondary', 'submit', false); ?>
-          </form>
-
+          <section class="erm-insight-panel">
           <h2><?php echo esc_html(sprintf('Existing Insights — %s', strtoupper($language))); ?></h2>
           <?php if (is_wp_error($rows)) : ?>
             <div class="notice notice-error inline"><p><?php echo esc_html($rows->get_error_message()); ?></p></div>
           <?php elseif (! $rows) : ?>
             <p><?php echo esc_html__('No structured Research Insights exist in this language yet.', 'eduardo-research-manager'); ?></p>
           <?php else : ?>
-            <table class="widefat striped" style="max-width:1100px"><thead><tr><th><?php echo esc_html__('Title', 'eduardo-research-manager'); ?></th><th><?php echo esc_html__('Type', 'eduardo-research-manager'); ?></th><th><?php echo esc_html__('Status', 'eduardo-research-manager'); ?></th><th><?php echo esc_html__('Action', 'eduardo-research-manager'); ?></th></tr></thead><tbody>
+            <div class="erm-insight-scroll" role="region" tabindex="0" aria-label="<?php echo esc_attr__('Existing Insights', 'eduardo-research-manager'); ?>"><table class="widefat striped"><thead><tr><th scope="col"><?php echo esc_html__('Title', 'eduardo-research-manager'); ?></th><th scope="col"><?php echo esc_html__('Type', 'eduardo-research-manager'); ?></th><th scope="col"><?php echo esc_html__('Status', 'eduardo-research-manager'); ?></th><th scope="col"><?php echo esc_html__('Action', 'eduardo-research-manager'); ?></th></tr></thead><tbody>
               <?php foreach ($rows as $row) : ?>
-                <tr><td><strong><?php echo esc_html((string) $row['title']); ?></strong></td><td><?php echo esc_html((string) ($types[$row['insight_type']] ?? $row['insight_type'])); ?></td><td><?php echo esc_html(strtoupper((string) $row['status'])); ?></td><td><a href="<?php echo esc_url($this->url(array('erm_insight_language'=>$language,'erm_insight_id'=>(int) $row['post_id']))); ?>"><?php echo esc_html__('Edit structured content', 'eduardo-research-manager'); ?></a></td></tr>
+                <tr><td><strong><?php echo esc_html((string) $row['title']); ?></strong></td><td><?php echo esc_html((string) ($types[$row['insight_type']] ?? $row['insight_type'])); ?></td><td><?php echo esc_html(strtoupper((string) $row['status'])); ?></td><td><a href="<?php echo esc_url($this->url(array('erm_insight_language'=>$language,'erm_insight_id'=>(int) $row['post_id']))); ?>"><?php echo esc_html(sprintf(__('Edit structured content: %s', 'eduardo-research-manager'), (string) $row['title'])); ?></a></td></tr>
               <?php endforeach; ?>
-            </tbody></table>
+            </tbody></table></div>
           <?php endif; ?>
 
+          </section>
+          <details class="erm-insight-panel"<?php if (0 === $selected_id) : ?> open<?php endif; ?>>
+          <summary><?php echo esc_html__('Create Research Insight', 'eduardo-research-manager'); ?></summary>
+          <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" style="max-width:1000px">
+            <input type="hidden" name="action" value="eduardo_research_manager_preview_insight">
+            <input type="hidden" name="editor_mode" value="create">
+            <?php $this->render_nonce('erm_insight_preview'); ?>
+            <div class="erm-insight-grid">
+              <div class="erm-insight-field"><label for="erm-create-title"><?php echo esc_html__('Title', 'eduardo-research-manager'); ?></label><input class="regular-text" id="erm-create-title" name="title" required></div>
+              <div class="erm-insight-field"><label for="erm-create-slug"><?php echo esc_html__('Slug', 'eduardo-research-manager'); ?></label><input class="regular-text" id="erm-create-slug" name="slug" aria-describedby="erm-create-slug-help"><p class="description" id="erm-create-slug-help"><?php echo esc_html__('Optional; generated from the title when empty.', 'eduardo-research-manager'); ?></p></div>
+              <div class="erm-insight-field"><label for="erm-create-language"><?php echo esc_html__('Language', 'eduardo-research-manager'); ?></label><select id="erm-create-language" name="language"><?php foreach ($languages as $candidate) : ?><option value="<?php echo esc_attr((string) $candidate); ?>" <?php selected($language, (string) $candidate); ?>><?php echo esc_html(strtoupper((string) $candidate)); ?></option><?php endforeach; ?></select></div>
+              <div class="erm-insight-field"><label for="erm-create-type"><?php echo esc_html__('Editorial type', 'eduardo-research-manager'); ?></label><select id="erm-create-type" name="insight_type"><?php foreach ($types as $value => $label) : ?><option value="<?php echo esc_attr((string) $value); ?>"><?php echo esc_html((string) $label); ?></option><?php endforeach; ?></select></div>
+              <div class="erm-insight-field"><label for="erm-create-status"><?php echo esc_html__('Initial status', 'eduardo-research-manager'); ?></label><select id="erm-create-status" name="status"><option value="draft"><?php echo esc_html__('Draft', 'eduardo-research-manager'); ?></option><option value="publish"><?php echo esc_html__('Publish', 'eduardo-research-manager'); ?></option></select></div>
+              <div class="erm-insight-field erm-insight-field-full"><label for="erm-create-excerpt"><?php echo esc_html__('Excerpt', 'eduardo-research-manager'); ?></label><textarea class="large-text" rows="3" id="erm-create-excerpt" name="excerpt"></textarea></div>
+              <div class="erm-insight-field erm-insight-field-full"><label for="erm-create-content"><?php echo esc_html__('Content', 'eduardo-research-manager'); ?></label><textarea class="large-text code" rows="10" id="erm-create-content" name="content" aria-describedby="erm-create-content-help"></textarea><p class="description" id="erm-create-content-help"><?php echo esc_html__('Safe editorial HTML is permitted. Layout remains Theme-controlled.', 'eduardo-research-manager'); ?></p></div>
+            </div>
+            <?php submit_button(__('Preview new Insight', 'eduardo-research-manager'), 'secondary', 'erm-insight-submit-4', false); ?>
+          </form>
+
+          </details>
           <?php if ($selected_id > 0) : ?>
+            <section class="erm-insight-panel">
             <h2><?php echo esc_html__('Edit selected Insight', 'eduardo-research-manager'); ?></h2>
             <?php if (is_wp_error($selected)) : ?>
               <div class="notice notice-error inline"><p><?php echo esc_html($selected->get_error_message()); ?></p></div>
@@ -103,45 +154,28 @@ final class Eduardo_Research_Manager_Insight_Admin {
                 <input type="hidden" name="action" value="eduardo_research_manager_preview_insight">
                 <input type="hidden" name="editor_mode" value="update">
                 <input type="hidden" name="post_id" value="<?php echo esc_attr((string) $selected_id); ?>">
-                <?php wp_nonce_field('erm_insight_preview'); ?>
-                <table class="form-table" role="presentation"><tbody>
-                  <tr><th><label for="erm-edit-title"><?php echo esc_html__('Title', 'eduardo-research-manager'); ?></label></th><td><input class="large-text" id="erm-edit-title" name="title" value="<?php echo esc_attr((string) $selected['title']); ?>"></td></tr>
-                  <tr><th><?php echo esc_html__('Permanent slug', 'eduardo-research-manager'); ?></th><td><code><?php echo esc_html((string) $selected['slug']); ?></code><p class="description"><?php echo esc_html__('Slug is intentionally immutable in the structured editor to protect stable research URLs.', 'eduardo-research-manager'); ?></p></td></tr>
-                  <tr><th><label for="erm-edit-language"><?php echo esc_html__('Language', 'eduardo-research-manager'); ?></label></th><td><select id="erm-edit-language" name="language"><?php foreach ($languages as $candidate) : ?><option value="<?php echo esc_attr((string) $candidate); ?>" <?php selected((string) $selected['language'], (string) $candidate); ?>><?php echo esc_html(strtoupper((string) $candidate)); ?></option><?php endforeach; ?></select></td></tr>
-                  <tr><th><label for="erm-edit-type"><?php echo esc_html__('Editorial type', 'eduardo-research-manager'); ?></label></th><td><select id="erm-edit-type" name="insight_type"><?php foreach ($selected_types as $value => $label) : ?><option value="<?php echo esc_attr((string) $value); ?>" <?php selected((string) $selected['insight_type'], (string) $value); ?>><?php echo esc_html((string) $label); ?></option><?php endforeach; ?></select></td></tr>
-                  <tr><th><?php echo esc_html__('Status', 'eduardo-research-manager'); ?></th><td><?php echo esc_html(strtoupper((string) $selected['status'])); ?><p class="description"><?php echo esc_html__('Existing status is read-only in this microphase; creation can start as draft or published.', 'eduardo-research-manager'); ?></p></td></tr>
-                  <tr><th><label for="erm-edit-excerpt"><?php echo esc_html__('Excerpt', 'eduardo-research-manager'); ?></label></th><td><textarea class="large-text" rows="3" id="erm-edit-excerpt" name="excerpt"><?php echo esc_textarea((string) $selected['excerpt']); ?></textarea></td></tr>
-                  <tr><th><label for="erm-edit-content"><?php echo esc_html__('Content', 'eduardo-research-manager'); ?></label></th><td><textarea class="large-text code" rows="12" id="erm-edit-content" name="content"><?php echo esc_textarea((string) $selected['content']); ?></textarea></td></tr>
-                </tbody></table>
-                <?php submit_button(__('Preview Insight changes', 'eduardo-research-manager'), 'secondary', 'submit', false); ?>
+                <?php $this->render_nonce('erm_insight_preview'); ?>
+                <div class="erm-insight-grid">
+                  <div class="erm-insight-field"><label for="erm-edit-title"><?php echo esc_html__('Title', 'eduardo-research-manager'); ?></label><input class="large-text" id="erm-edit-title" name="title" value="<?php echo esc_attr((string) $selected['title']); ?>"></div>
+                  <div class="erm-insight-field"><strong><?php echo esc_html__('Permanent slug', 'eduardo-research-manager'); ?></strong><code><?php echo esc_html((string) $selected['slug']); ?></code><p class="description"><?php echo esc_html__('Slug is intentionally immutable in the structured editor to protect stable research URLs.', 'eduardo-research-manager'); ?></p></div>
+                  <div class="erm-insight-field"><label for="erm-edit-language"><?php echo esc_html__('Language', 'eduardo-research-manager'); ?></label><select id="erm-edit-language" name="language"><?php foreach ($languages as $candidate) : ?><option value="<?php echo esc_attr((string) $candidate); ?>" <?php selected((string) $selected['language'], (string) $candidate); ?>><?php echo esc_html(strtoupper((string) $candidate)); ?></option><?php endforeach; ?></select></div>
+                  <div class="erm-insight-field"><label for="erm-edit-type"><?php echo esc_html__('Editorial type', 'eduardo-research-manager'); ?></label><select id="erm-edit-type" name="insight_type"><?php foreach ($selected_types as $value => $label) : ?><option value="<?php echo esc_attr((string) $value); ?>" <?php selected((string) $selected['insight_type'], (string) $value); ?>><?php echo esc_html((string) $label); ?></option><?php endforeach; ?></select></div>
+                  <div class="erm-insight-field"><strong><?php echo esc_html__('Status', 'eduardo-research-manager'); ?></strong><?php echo esc_html(strtoupper((string) $selected['status'])); ?><p class="description"><?php echo esc_html__('Existing status is read-only in this microphase; creation can start as draft or published.', 'eduardo-research-manager'); ?></p></div>
+                  <div class="erm-insight-field erm-insight-field-full"><label for="erm-edit-excerpt"><?php echo esc_html__('Excerpt', 'eduardo-research-manager'); ?></label><textarea class="large-text" rows="3" id="erm-edit-excerpt" name="excerpt"><?php echo esc_textarea((string) $selected['excerpt']); ?></textarea></div>
+                  <div class="erm-insight-field erm-insight-field-full"><label for="erm-edit-content"><?php echo esc_html__('Content', 'eduardo-research-manager'); ?></label><textarea class="large-text code" rows="12" id="erm-edit-content" name="content"><?php echo esc_textarea((string) $selected['content']); ?></textarea></div>
+                </div>
+                <?php submit_button(__('Preview Insight changes', 'eduardo-research-manager'), 'secondary', 'erm-insight-submit-5', false); ?>
               </form>
             <?php endif; ?>
+            </section>
           <?php endif; ?>
 
-          <?php if ($prepared) : ?>
-            <h2><?php echo esc_html__('Prepared Insight change', 'eduardo-research-manager'); ?></h2>
-            <?php $actions = is_array($prepared['plan']['actions'] ?? null) ? count($prepared['plan']['actions']) : 0; ?>
-            <table class="widefat striped" style="max-width:900px"><tbody>
-              <tr><th><?php echo esc_html__('Mode', 'eduardo-research-manager'); ?></th><td><?php echo esc_html(strtoupper((string) ($prepared['mode'] ?? ''))); ?></td></tr>
-              <tr><th><?php echo esc_html__('Status', 'eduardo-research-manager'); ?></th><td><?php echo esc_html(strtoupper((string) ($prepared['status'] ?? ''))); ?></td></tr>
-              <tr><th><?php echo esc_html__('Mutation actions', 'eduardo-research-manager'); ?></th><td><?php echo esc_html((string) $actions); ?></td></tr>
-              <tr><th><?php echo esc_html__('Apply gate', 'eduardo-research-manager'); ?></th><td><?php echo ! empty($prepared['apply_allowed']) ? esc_html__('Allowed', 'eduardo-research-manager') : esc_html__('Blocked', 'eduardo-research-manager'); ?></td></tr>
-              <tr><th><?php echo esc_html__('Plan ID', 'eduardo-research-manager'); ?></th><td><code><?php echo esc_html((string) ($prepared['plan_id'] ?? 'already-matching')); ?></code></td></tr>
-            </tbody></table>
-            <?php if (in_array((string) ($prepared['status'] ?? ''), array('create','change'), true) && ! empty($prepared['apply_allowed'])) : ?>
-              <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" style="margin-top:12px"><input type="hidden" name="action" value="eduardo_research_manager_apply_insight_preview"><?php wp_nonce_field('erm_insight_apply'); ?><?php submit_button(__('Apply prepared Insight change', 'eduardo-research-manager'), 'primary', 'submit', false); ?></form>
-            <?php elseif ('already-matching' === (string) ($prepared['status'] ?? '')) : ?>
-              <p><strong><?php echo esc_html__('No mutation required: the Insight already matches the prepared structured state.', 'eduardo-research-manager'); ?></strong></p>
-            <?php endif; ?>
-          <?php endif; ?>
-
-          <?php if ($last_edit && ! empty($last_edit['snapshot_id'])) : ?>
-            <h2><?php echo esc_html__('Latest reversible Insight edit', 'eduardo-research-manager'); ?></h2>
-            <p><strong><?php echo esc_html(strtoupper((string) ($last_edit['mode'] ?? ''))); ?></strong> — <?php echo esc_html((string) ($last_edit['applied_at'] ?? '')); ?></p>
-            <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>"><input type="hidden" name="action" value="eduardo_research_manager_rollback_insight_edit"><?php wp_nonce_field('erm_insight_rollback'); ?><?php submit_button(__('Rollback latest Insight edit', 'eduardo-research-manager'), 'secondary', 'submit', false); ?></form>
-          <?php endif; ?>
         </div>
         <?php
+    }
+
+    private function render_nonce(string $action): void {
+        echo str_replace(array(' id="_wpnonce"', ' id="_wp_http_referer"'), '', wp_nonce_field($action, '_wpnonce', true, false));
     }
 
     public function handle_preview(): void {
