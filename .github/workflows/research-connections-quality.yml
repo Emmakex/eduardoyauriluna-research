@@ -148,6 +148,12 @@ jobs:
               if (false===strpos($connections,$needle)) { fwrite(STDERR,"missing connections marker: {$needle}\n"); exit(1); }
           }
           if (false!==strpos($connections,"CLIENT_SECRET=")) { fwrite(STDERR,"secret material leaked\n"); exit(1); }
+          foreach (["erm-provider-grid","erm-orcid-heading","erm-openalex-heading","eduardo-research-zenodo-connections","eduardo-research-github-connections","erm-github-repository-help","Technical details","Test environment (Sandbox)","scope=\"row\""] as $needle) {
+              if (false===strpos($connections,$needle)) { fwrite(STDERR,"missing accessible connections marker: {$needle}\n"); exit(1); }
+          }
+          if (1!==substr_count($connections,"id=\"eduardo-research-zenodo-connections\"") || 1!==substr_count($connections,"id=\"eduardo-research-github-connections\"")) { fwrite(STDERR,"duplicated or missing provider section\n"); exit(1); }
+          if (has_action("admin_footer-tools_page_eduardo-research-connections")) { fwrite(STDERR,"legacy footer mount remains\n"); exit(1); }
+
 
           ob_start(); (new Eduardo_Research_Manager_Workspace())->render(); $workspace=(string)ob_get_clean();
           foreach (["Academic Connections","admin.php?page=eduardo-research-connections","ready or linked providers"] as $needle) {
