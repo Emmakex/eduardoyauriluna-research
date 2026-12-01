@@ -264,7 +264,7 @@ final class Eduardo_Research_Manager_Connections_Admin {
 
             <?php if ($doi_matches) : ?>
               <h4><?php echo esc_html__('Exact DOI matches with local Research Outputs', 'eduardo-research-manager'); ?></h4>
-              <div class="erm-table-scroll" role="region" aria-label="<?php echo esc_attr__('DOI reconciliation results', 'eduardo-research-manager'); ?>" tabindex="0"><table class="widefat striped" style="max-width:1100px"><thead><tr><th scope="row"><?php echo esc_html__('DOI', 'eduardo-research-manager'); ?></th><th scope="col"><?php echo esc_html__('Local title', 'eduardo-research-manager'); ?></th><th scope="col"><?php echo esc_html__('OpenAlex title', 'eduardo-research-manager'); ?></th><th scope="col"><?php echo esc_html__('Title match', 'eduardo-research-manager'); ?></th></tr></thead><tbody>
+              <div class="erm-table-scroll" role="region" aria-label="<?php echo esc_attr__('DOI reconciliation results', 'eduardo-research-manager'); ?>" tabindex="0"><table class="widefat striped" style="max-width:1100px"><thead><tr><th scope="col"><?php echo esc_html__('DOI', 'eduardo-research-manager'); ?></th><th scope="col"><?php echo esc_html__('Local title', 'eduardo-research-manager'); ?></th><th scope="col"><?php echo esc_html__('OpenAlex title', 'eduardo-research-manager'); ?></th><th scope="col"><?php echo esc_html__('Title match', 'eduardo-research-manager'); ?></th></tr></thead><tbody>
                 <?php foreach (array_slice($doi_matches, 0, 25) as $match) : ?>
                   <?php if (! is_array($match)) { continue; } $local = is_array($match['local'] ?? null) ? $match['local'] : array(); $remote = is_array($match['remote'] ?? null) ? $match['remote'] : array(); ?>
                   <tr><td><code><?php echo esc_html((string) ($match['doi'] ?? '')); ?></code></td><td><?php echo esc_html((string) ($local['title'] ?? '')); ?></td><td><?php echo esc_html((string) ($remote['title'] ?? '')); ?></td><td><strong><?php echo ! empty($match['title_matches']) ? esc_html__('YES', 'eduardo-research-manager') : esc_html__('REVIEW', 'eduardo-research-manager'); ?></strong></td></tr>
@@ -387,7 +387,10 @@ final class Eduardo_Research_Manager_Connections_Admin {
         $state = (string) ($provider['status'] ?? 'disconnected');
         $mode = (string) ($provider['mode'] ?? '');
         $provider_key = (string) ($provider['provider'] ?? '');
-        if ('openalex' === $provider_key && 'available' === $state) { return 'Resolve the author only from a verified ORCID iD, then run a DOI reconciliation Preview.'; }
+        if ('openalex' === $provider_key && 'available' === $state) { return __('Resolve the author only from a verified ORCID iD, then run a DOI reconciliation Preview.', 'eduardo-research-manager'); }
+        if ('github' === $provider_key && 'error' !== $state) { return __('Select one public research software repository to preview its metadata. A verified profile link is optional for this read.', 'eduardo-research-manager'); }
+        if ('orcid' === $provider_key && 'disconnected' === $state) { return __('Add a verified public ORCID identifier or configure secure OAuth for authentication.', 'eduardo-research-manager'); }
+        if ('crossref' === $provider_key && 'available' === $state) { return __('Select a local research output and reconcile its exact DOI.', 'eduardo-research-manager'); }
         if ('connected' === $state) { return 'Connection is established; run a controlled read/reconciliation preview.'; }
         if ('linked' === $state) { return 'Verified identifier is linked; authenticate when secure OAuth configuration is ready.'; }
         if ('configured' === $state) { return 'Secure credentials are ready; authenticate the provider connection.'; }
