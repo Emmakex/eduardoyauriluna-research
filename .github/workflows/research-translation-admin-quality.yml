@@ -98,7 +98,7 @@ jobs:
           wp_set_current_user(1);
           $_GET = ["erm_translation_type"=>"research_output"];
           ob_start(); (new Eduardo_Research_Manager_Translation_Admin())->render(); $html = (string) ob_get_clean();
-          foreach (["Research Translations","Pair Research Outputs","English record","Spanish record","Translation evidence gate","Current bilateral pairs","Preview EN/ES pairing"] as $needle) {
+          foreach (["Research Translations","Pair Research Outputs","English record","Spanish record","Translation evidence gate","Current bilateral pairs","Preview EN/ES pairing","erm-translation-workspace","Back to Research Dashboard","Research resource types","aria-current=\"page\"","Translation candidates","Review unpaired records","without a linked counterpart"] as $needle) {
               if (false === strpos($html,$needle)) { fwrite(STDERR,"missing marker: {$needle}\n"); exit(1); }
           }
           ' --allow-root
@@ -160,6 +160,17 @@ jobs:
           foreach (["English admin output","Resultado admin español","CI verified admin translation source","Preview unpair","Rollback latest Translation edit"] as $needle) {
               if (false === strpos($html,$needle)) { fwrite(STDERR,"missing paired marker: {$needle}\n"); exit(1); }
           }
+          preg_match_all("/\\sid=\"([^\"]+)\"/", $html, $ids);
+          if (count($ids[1]) !== count(array_unique($ids[1]))) { fwrite(STDERR,"duplicate HTML IDs in Research Translations\n"); exit(1); }
+          preg_match_all("/<label[^>]*\\sfor=\"([^\"]+)\"/", $html, $labels);
+          foreach ($labels[1] as $target) {
+              if (! in_array($target,$ids[1],true)) { fwrite(STDERR,"unassociated form label: {$target}\n"); exit(1); }
+          }
+          foreach (["erm-translation-grid","scope=\"col\"","aria-label=\"Current bilateral pairs\"","erm-translation-evidence-help","erm-translation-unpair-"] as $needle) {
+              if (false===strpos($html,$needle)) { fwrite(STDERR,"missing accessibility marker: {$needle}\n"); exit(1); }
+          }
+          if (strpos($html,"Current bilateral pairs") >= strpos($html,"Pair Research Outputs")) { fwrite(STDERR,"Current pairs must precede new pairing form\n"); exit(1); }
+
           ' --allow-root
 
       - name: Unpair through admin then rollback
