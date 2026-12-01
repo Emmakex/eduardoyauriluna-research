@@ -95,7 +95,7 @@ final class Eduardo_Research_Manager_Evidence_Admin {
             <?php if ('already-matching' === (string) ($prepared['status'] ?? '')) : ?>
               <p><strong><?php echo esc_html__('No mutation required: the stored academic evidence already matches this Preview.', 'eduardo-research-manager'); ?></strong></p>
             <?php elseif (! empty($prepared['apply_allowed'])) : ?>
-              <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" style="margin-top:12px"><input type="hidden" name="action" value="eduardo_research_manager_apply_evidence_preview"><?php $this->render_nonce('erm_evidence_apply'); ?><?php submit_button(__('Apply prepared Academic Evidence change', 'eduardo-research-manager'), 'primary', 'submit', false); ?></form>
+              <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" style="margin-top:12px"><input type="hidden" name="action" value="eduardo_research_manager_apply_evidence_preview"><?php $this->render_nonce('erm_evidence_apply'); ?><?php submit_button(__('Apply prepared Academic Evidence change', 'eduardo-research-manager'), 'primary', 'erm-evidence-apply', false); ?></form>
             <?php else : ?>
               <p><strong><?php echo esc_html__('Apply is blocked. Confirm the academic evidence and provide its source/reference, then prepare a new Preview.', 'eduardo-research-manager'); ?></strong></p>
             <?php endif; ?>
@@ -106,7 +106,7 @@ final class Eduardo_Research_Manager_Evidence_Admin {
             <section class="erm-evidence-panel">
             <h2><?php echo esc_html__('Latest reversible Academic Evidence edit', 'eduardo-research-manager'); ?></h2>
             <p><strong><?php echo esc_html(strtoupper((string) ($last_edit['resource'] ?? ''))); ?> / <?php echo esc_html(strtoupper((string) ($last_edit['operation'] ?? ''))); ?></strong> — <?php echo esc_html((string) ($last_edit['applied_at'] ?? '')); ?></p>
-            <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>"><input type="hidden" name="action" value="eduardo_research_manager_rollback_evidence_edit"><?php $this->render_nonce('erm_evidence_rollback'); ?><?php submit_button(__('Rollback latest Academic Evidence edit', 'eduardo-research-manager'), 'secondary', 'submit', false); ?></form>
+            <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>"><input type="hidden" name="action" value="eduardo_research_manager_rollback_evidence_edit"><?php $this->render_nonce('erm_evidence_rollback'); ?><?php submit_button(__('Rollback latest Academic Evidence edit', 'eduardo-research-manager'), 'secondary', 'erm-evidence-rollback', false); ?></form>
             </section>
           <?php endif; ?>
           <details class="erm-evidence-panel">
@@ -126,7 +126,7 @@ final class Eduardo_Research_Manager_Evidence_Admin {
                 <tr><th scope="row">Stored evidence reference</th><td><?php echo '' !== (string) $identity['evidence_reference'] ? esc_html((string) $identity['evidence_reference']) : '—'; ?></td></tr>
               </tbody></table>
               <?php $this->render_gate('identity'); ?>
-              <?php submit_button(__('Preview academic identity', 'eduardo-research-manager'), 'secondary', 'submit', false); ?>
+              <?php submit_button(__('Preview academic identity', 'eduardo-research-manager'), 'secondary', 'erm-evidence-preview-identity', false); ?>
             </form>
           <?php endif; ?>
 
@@ -169,7 +169,7 @@ final class Eduardo_Research_Manager_Evidence_Admin {
             <?php $this->render_nonce('erm_evidence_preview'); ?>
             <?php $this->render_record_fields(array('status'=>'unverified'), 'create', $group); ?>
             <?php $this->render_gate('record', 'create'); ?>
-            <?php submit_button(__('Preview new evidence record', 'eduardo-research-manager'), 'secondary', 'submit', false); ?>
+            <?php submit_button(__('Preview new evidence record', 'eduardo-research-manager'), 'secondary', 'erm-evidence-preview-create', false); ?>
           </form>
 
           </details>
@@ -188,7 +188,7 @@ final class Eduardo_Research_Manager_Evidence_Admin {
                 <?php $this->render_nonce('erm_evidence_preview'); ?>
                 <?php $this->render_record_fields($selected, 'edit', $group); ?>
                 <?php $this->render_gate('record', 'edit'); ?>
-                <?php submit_button(__('Preview evidence changes', 'eduardo-research-manager'), 'secondary', 'submit', false); ?>
+                <?php submit_button(__('Preview evidence changes', 'eduardo-research-manager'), 'secondary', 'erm-evidence-preview-edit', false); ?>
               </form>
 
               <details class="erm-evidence-panel">
@@ -200,7 +200,7 @@ final class Eduardo_Research_Manager_Evidence_Admin {
                 <input type="hidden" name="record_id" value="<?php echo esc_attr($selected_id); ?>">
                 <?php $this->render_nonce('erm_evidence_preview'); ?>
                 <?php $this->render_gate('delete'); ?>
-                <?php submit_button(__('Preview evidence deletion', 'eduardo-research-manager'), 'delete', 'submit', false); ?>
+                <?php submit_button(__('Preview evidence deletion', 'eduardo-research-manager'), 'delete', 'erm-evidence-preview-delete', false); ?>
               </form>
               </details>
             <?php endif; ?>
