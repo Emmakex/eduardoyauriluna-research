@@ -1,0 +1,10 @@
+{
+  "version": "1",
+  "command_id": "cmd-v2-eduardo-identity-contract-20261201-04",
+  "tenant": "eduardo-research",
+  "action": "manager.tool.describe",
+  "requested_by": "chatgpt",
+  "payload": {
+    "tool": "site_identity_profile_update_plan"
+  }
+}
