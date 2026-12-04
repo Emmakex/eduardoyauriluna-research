@@ -1,5 +1,14 @@
 # Eduardo Jose Yauri Luna — Research Identity Hub
 
+<!-- emmakex-portfolio-overview:v1 -->
+> **EN:** Research identity hub and academic website for applied AI and digital transformation.
+>
+> **ES:** Identidad investigadora y web académica sobre IA aplicada y transformación digital.
+
+[Public portfolio](https://github.com/Emmakex/Emmakex/blob/main/docs/PORTFOLIO.md) · [Documentation standard](https://github.com/Emmakex/Emmakex/blob/main/docs/DOCUMENTATION_STANDARD.md)
+<!-- /emmakex-portfolio-overview -->
+
+
 Repository for the academic and research identity of **Eduardo Jose Yauri Luna** and the implementation of **eduardoyauriluna.com**.
 
 ## Purpose
